@@ -100,7 +100,8 @@ if command == "dump" {
     if shot.terminationStatus != 0 { fail("Không chụp được ảnh cửa sổ.") }
 } else if command == "key" || command == "key-app" {
     if !app.isActive { _ = app.activate(options: []); Thread.sleep(forTimeInterval: 0.2) }
-    let flags: CGEventFlags = args.count >= 4 && args[3] == "cmd" ? .maskCommand : []
+    let shortcut = args.count >= 4 ? args[3] : ""
+    let flags: CGEventFlags = shortcut == "cmd" ? .maskCommand : (shortcut == "shift-cmd" ? [.maskShift, .maskCommand] : [])
     guard let code = UInt16(value) else { fail("Sai mã phím.") }
     key(code, flags, to: command == "key-app" ? pid : nil)
 } else {
