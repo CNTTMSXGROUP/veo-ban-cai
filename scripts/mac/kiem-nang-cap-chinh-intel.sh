@@ -111,7 +111,15 @@ start_app() {
   kill -0 "$app_pid"
 }
 app_pids() {
-  ps -axo pid=,command= | awk -v cmd="$bin" '{pid=$1; sub(/^[ ]*[0-9]+[ ]+/,""); if ($0==cmd || index($0,cmd " ")==1) print pid}'
+  ps -axo pid=,command= | python3 -c '
+import sys, unicodedata
+expected = unicodedata.normalize("NFC", sys.argv[1])
+for line in sys.stdin:
+    row = line.strip().split(None, 1)
+    if len(row) != 2: continue
+    command = unicodedata.normalize("NFC", row[1])
+    if command == expected or command.startswith(expected + " "): print(row[0])
+' "$bin"
 }
 quit_app() {
   ui key-app 12 cmd
