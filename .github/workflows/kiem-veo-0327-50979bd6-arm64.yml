@@ -10,7 +10,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 22
     steps:
-      - name: Cài đè, mở Vèo, xuất và phát lại từ kho cũ
+      - name: Cài đè, phát MP4 và kiểm ảnh clip vừa nhập
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

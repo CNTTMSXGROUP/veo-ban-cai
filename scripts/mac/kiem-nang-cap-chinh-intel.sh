@@ -270,8 +270,7 @@ if [[ "$mode" == thay ]]; then
   ui key-app 9 cmd
   sleep .8
   ui key-app 36
-  sleep .8
-  ui key-app 36
+  click Open
   ui wait 'Xem QA 225 Clip Moi' 12
   ui wait 'Hệ thống đang dựng bản đầu' 8
   for try in {1..20}; do
