@@ -161,7 +161,8 @@ try {
     # Trước khi phát hành: chạy bộ cài mới đè lên bản đã phát hành, đúng tham số trình cập nhật dùng.
     Press-Ui $App '%{F4}'
     if (!$App.WaitForExit(25000)) { throw 'Không đóng được bản 0.3.26.' }
-    $P = Start-Process $New -ArgumentList @('/P','/UPDATE') -PassThru
+    $Flags = if ($env:VEO_QA_SILENT -eq '1') { @('/S','/UPDATE') } else { @('/P','/UPDATE') }
+    $P = Start-Process $New -ArgumentList $Flags -PassThru
     Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
     foreach ($Round in 1..8) {
       if ($P.WaitForExit(30000)) { break }
