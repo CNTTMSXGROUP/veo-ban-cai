@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 22
     steps:
-      - name: Cập nhật từ 0.3.26 trong Vèo, xuất và phát từ bộ cài 0.3.30
+      - name: Cập nhật từ 0.3.29 trong Vèo, xuất và phát từ bộ cài 0.3.30
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -23,7 +23,7 @@ jobs:
             gh release download $Tag -R $env:GITHUB_REPOSITORY --dir $Qa --pattern $Name
             if ($LASTEXITCODE -ne 0 -or (Get-FileHash (Join-Path $Qa $Name)).Hash -ne $Hash) { throw "Sai hoặc thiếu tệp $Name." }
           }
-          Tai-Va-Kiem 'v0.3.26' 'Veo_0.3.26_x64-setup.exe' '8c24de6e40a767d550acfaa6fe4a403b6e790059ac598d1987087415a75d89f9'
+          Tai-Va-Kiem 'v0.3.29' 'Veo_0.3.29_x64-setup.exe' '30a190d7ea7db165fee77ddf0cf442703214206e0b79a347bb1b0331dd19aded'
           Tai-Va-Kiem 'v0.3.30' 'Veo_0.3.30_x64-setup.exe' 'dc962a505d88e63b5c695de912b7375527139d48840040593037c56a3506c60a'
           Tai-Va-Kiem 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71'
           $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
@@ -45,3 +45,5 @@ jobs:
 # Cập nhật biểu thức kiểm 0.3.30
 
 # Lưu cửa sổ trình cài khi chưa thoát.
+
+# Dùng bản công khai hiện tại làm mốc để tránh Vèo tự cập nhật khi thoát.
