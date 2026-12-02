@@ -199,8 +199,8 @@ try {
     if (!$App.WaitForExit(120000)) { throw 'Vèo 0.3.29 còn chạy sau lệnh cài.' }
   }
   $null = Wait-Moc {
-    (Get-AppFileVersion) -match '^0\.3\.29(\.0)?$' -and
-      (Get-ItemPropertyValue -Path $Key -Name DisplayVersion -ErrorAction SilentlyContinue) -match '^0\.3\.29(\.0)?$'
+    (Get-AppFileVersion) -match '^0\.3\.30(\.0)?$' -and
+      (Get-ItemPropertyValue -Path $Key -Name DisplayVersion -ErrorAction SilentlyContinue) -match '^0\.3\.30(\.0)?$'
   } 180 'Trình cài chưa hoàn tất nâng tại chỗ lên 0.3.30.'
   $Location = (Get-ItemPropertyValue -Path $Key -Name InstallLocation).Trim('"')
   if ($Location -ne $Install) { throw "Bộ cài đã đổi thư mục cài: $Location" }

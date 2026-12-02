@@ -47,3 +47,5 @@ jobs:
 # Lưu cửa sổ trình cài khi chưa thoát.
 
 # Dùng bản công khai hiện tại làm mốc để tránh Vèo tự cập nhật khi thoát.
+
+# Đối chiếu đúng phiên bản đích của tệp exe và registry.
