@@ -13,7 +13,7 @@ if ((Split-Path -Path $Qa -Parent) -ne $env:RUNNER_TEMP) {
 
 $Seed = Join-Path $PSScriptRoot 'kiem-kho-nang-cap.mjs'
 $Old = Join-Path $Qa 'Veo_0.3.26_x64-setup.exe'
-$New = Join-Path $Qa 'Veo_0.3.29_x64-setup.exe'
+$New = Join-Path $Qa 'Veo_0.3.30_x64-setup.exe'
 $Custom = $Ca -eq 'tu-chon'
 $Install = if ($Custom) { Join-Path $Qa 'Bản cài Vèo tự chọn' } else { Join-Path $env:LOCALAPPDATA 'Vèo' }
 $AppFile = Join-Path $Install 'msx-phong-dung.exe'
@@ -163,15 +163,15 @@ try {
     if (!$App.WaitForExit(25000)) { throw 'Không đóng được bản 0.3.26.' }
     $P = Start-Process $New -ArgumentList @('/P','/UPDATE') -PassThru
     Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
-    if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài đè 0.3.29 quá thời gian.' }
-    if ($P.ExitCode -ne 0) { throw "Bộ cài 0.3.29 trả mã $($P.ExitCode)." }
+    if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài đè 0.3.30 quá thời gian.' }
+    if ($P.ExitCode -ne 0) { throw "Bộ cài 0.3.30 trả mã $($P.ExitCode)." }
   } else {
     $Button = Wait-Moc {
       $Later = Find-Ui $App 'Để sau'
       if ($Later -and $Later.Current.IsEnabled) { Click-Ui $Later }
-      $Item = Find-Ui $App 'Cập nhật bản 0.3.29'
+      $Item = Find-Ui $App 'Cập nhật bản 0.3.30'
       if ($Item -and $Item.Current.IsEnabled) { $Item }
-    } 300 'Bản 0.3.26 chưa thấy bản 0.3.29 công khai.'
+    } 300 'Bản 0.3.26 chưa thấy bản 0.3.30 công khai.'
     $null = Wait-Moc { Save-Ui $App '02-goi-da-san-sang' } 12 'Không chụp được nút cập nhật.'
     if ($Custom) { Press-Ui $App '%{F4}' } else {
       # Bản 0.3.26: nút trên thanh công cụ chỉ mở hộp "có gì mới", cài bằng nút trong hộp.
@@ -183,7 +183,7 @@ try {
   $null = Wait-Moc {
     (Get-AppFileVersion) -match '^0\.3\.29(\.0)?$' -and
       (Get-ItemPropertyValue -Path $Key -Name DisplayVersion -ErrorAction SilentlyContinue) -match '^0\.3\.29(\.0)?$'
-  } 180 'Trình cài chưa hoàn tất nâng tại chỗ lên 0.3.29.'
+  } 180 'Trình cài chưa hoàn tất nâng tại chỗ lên 0.3.30.'
   $Location = (Get-ItemPropertyValue -Path $Key -Name InstallLocation).Trim('"')
   if ($Location -ne $Install) { throw "Bộ cài đã đổi thư mục cài: $Location" }
   if ($CheDo -eq 'that' -and !$Custom) {
@@ -191,7 +191,7 @@ try {
     try {
       # Chờ cả cửa sổ, không chỉ tiến trình vừa sinh ra.
       $App = Wait-Moc { $P = Find-Veo; if ($P) { $P.Refresh(); if ($P.MainWindowHandle -ne [IntPtr]::Zero) { $P } } } 120 'Vèo chưa tự mở sau khi bấm Cập nhật.'
-      Write-Host "Bản 0.3.29 tự mở lại sau $([int]([DateTime]::UtcNow - $Moc).TotalSeconds) giây"
+      Write-Host "Bản 0.3.30 tự mở lại sau $([int]([DateTime]::UtcNow - $Moc).TotalSeconds) giây"
       Start-Sleep -Seconds 3
       try { $null = Save-Ui $App '02b-tu-mo-lai' } catch { Write-Host 'Không chụp được cửa sổ tự mở lại.' }
       $null = $App.CloseMainWindow()
@@ -213,7 +213,7 @@ try {
   }
   $App = Open-KhoCu
   Focus-Ui $App
-  $null = Wait-Moc { Find-Ui $App 'Vèo 0.3.29' } 25 'Giao diện chưa báo 0.3.29.'
+  $null = Wait-Moc { Find-Ui $App 'Vèo 0.3.30' } 25 'Giao diện chưa báo 0.3.30.'
   $null = Wait-Moc { Save-Ui $App '03-kho-cu-sau-cap-nhat' } 12 'Không chụp được dự án cũ sau cập nhật.'
   $ProofOld = Get-Content -LiteralPath (Join-Path $Qa 'kho-0.3.26.json') -Raw -Encoding utf8 | ConvertFrom-Json
   $Out = Join-Path $Data "du-an/$($ProofOld.id)/xuat"

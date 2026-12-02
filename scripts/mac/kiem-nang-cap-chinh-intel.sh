@@ -6,7 +6,7 @@ qa="${1:?thư mục thử}"
 proof="$qa/minh-chung"
 scratch="$qa/lam"
 data="$HOME/Library/Application Support/vn.msxgroup.phongdung"
-cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.29.bin"
+cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.30.bin"
 arch="$(uname -m)"
 runtime_arch="$arch"
 if [[ "$arch" == arm64 ]]; then runtime_arch=aarch64; fi
@@ -15,12 +15,12 @@ installed="$scratch/Vèo.app"
 bin="$installed/Contents/MacOS/msx-phong-dung"
 db="$data/phong-dung.db"
 old="${2:?gói 0.3.26}"
-new="${3:?gói 0.3.29}"
+new="${3:?gói 0.3.30}"
 mode="${4:?thay hoặc that}"
 [[ "$mode" == thay || "$mode" == that ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 app_pid='' server_pid='' proxy='' hosts_changed=''
 fixture="$HOME/Documents/Veo kho Mac thu.mp4"
-mkdir -p "$proof" "$scratch/nhac" "$scratch/ban-sao" "$scratch/kho-0329" "$qa/goi/runtime"
+mkdir -p "$proof" "$scratch/nhac" "$scratch/ban-sao" "$scratch/kho-0330" "$qa/goi/runtime"
 ui() { "$scratch/bam-cua-so" "$app_pid" "$@"; }
 click() { ui click "$@"; sleep .25; }
 capture() { ui capture "$proof/$1.png"; }
@@ -180,18 +180,18 @@ else
   for try in {1..60}; do
     if ui wait 'Cập nhật ngay' 1 2>/dev/null; then ui enter-app 'Để sau' 3 || true; fi
     if ui wait 'Dùng ngay' .5 2>/dev/null; then ui enter-app 'Dùng ngay' 2 || true; fi
-    if ui wait 'Cập nhật bản 0.3.29' 4 2>/dev/null; then break; fi
+    if ui wait 'Cập nhật bản 0.3.30' 4 2>/dev/null; then break; fi
   done
-  ready 'Cập nhật bản 0.3.29'
+  ready 'Cập nhật bản 0.3.30'
   capture '03-goi-da-duoc-xac-minh'
   old_pid="$app_pid"
-  click 'Cập nhật bản 0.3.29'
+  click 'Cập nhật bản 0.3.30'
   ui wait 'Cập nhật ngay' 15
   capture '03b-hop-co-gi-moi'
   click 'Cập nhật ngay'
   moc=$SECONDS
   while (( SECONDS - moc < 120 )); do
-    if [[ "$(version 2>/dev/null || true)" == '0.3.29' ]] && ! ps -p "$old_pid" >/dev/null 2>&1; then break; fi
+    if [[ "$(version 2>/dev/null || true)" == '0.3.30' ]] && ! ps -p "$old_pid" >/dev/null 2>&1; then break; fi
     sleep .5
   done
   if ps -p "$old_pid" >/dev/null 2>&1; then
@@ -201,7 +201,7 @@ else
     echo "Bản 0.3.26 thoát sau $((SECONDS - moc)) giây" >&2
   fi
 fi
-[[ "$(version)" == '0.3.29' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
+[[ "$(version)" == '0.3.30' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 codesign --verify --deep --strict "$installed"
 worker="$(hash "$installed/Contents/Resources/worker/dung-app.mjs")"
 [[ "$worker" == "${VEO_QA_WORKER_SHA:?}" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
@@ -215,11 +215,11 @@ else
     sleep .5
   done
   if [[ -n "$app_pid" ]]; then
-    echo "Bản 0.3.29 tự mở lại sau $((SECONDS - moc)) giây" >&2
+    echo "Bản 0.3.30 tự mở lại sau $((SECONDS - moc)) giây" >&2
     [[ "$tu_mo_lai" == KHONG* ]] || tu_mo_lai="tự mở sau $((SECONDS - moc)) giây"
   else
     # Ghi lại rồi tự mở để vẫn kiểm được dữ liệu và bản mới; bài đỏ ở cuối.
-    echo "Bản 0.3.29 chưa tự mở lại sau 120 giây" >&2
+    echo "Bản 0.3.30 chưa tự mở lại sau 120 giây" >&2
     [[ "$tu_mo_lai" == KHONG* ]] || tu_mo_lai='KHONG: chưa tự mở lại'
     chup_may khong-tu-mo-lai
     start_app moi
@@ -227,7 +227,7 @@ else
 fi
 ready 'Lưu trữ · 1'
 ui enter-app 'Lưu trữ · 1'
-play '04-phat-ban-cu-trong-0329'
+play '04-phat-ban-cu-trong-0330'
 [[ "$(hash "$old_out")" == "$old_hash" && "$(hash "$fixture")" == "$src_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 snapshot > "$proof/lich-su-sau.txt"
 cmp "$proof/lich-su-truoc.txt" "$proof/lich-su-sau.txt"
@@ -235,7 +235,7 @@ click 'Xuất lại'
 click '720p'
 ui click-app 'Tên tệp'
 ui key-app 0 cmd
-printf '%s' 'Xuat lai 0329' | pbcopy
+printf '%s' 'Xuat lai 0330' | pbcopy
 ui paste-app 'Tên tệp'
 ui key-app 48
 click 'Xuất 1 tệp'
@@ -245,17 +245,17 @@ ui wait 'Thành phẩm' 120
 new_out="$(find "$data/du-an" -path '*/xuat/*.mp4' -type f ! -path "$old_out")"
 [[ -f "$new_out" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 new_hash="$(hash "$new_out")"
-cp "$new_out" "$proof/tu-0329.mp4"
-for t in '0.3.26' 0329; do
+cp "$new_out" "$proof/tu-0330.mp4"
+for t in '0.3.26' 0330; do
   "$runtime/ffprobe" -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames -of json "$proof/tu-$t.mp4" > "$proof/video-$t.json"
   jq -e '.streams | any(.codec_name=="h264" and .width==720 and .height==1280 and .avg_frame_rate=="30/1" and (.nb_frames|tonumber)>0)' "$proof/video-$t.json" >/dev/null
   jq -e '.streams | any(.codec_name=="aac")' "$proof/video-$t.json" >/dev/null
 done
-cmp "$proof/video-0.3.26.json" "$proof/video-0329.json"
+cmp "$proof/video-0.3.26.json" "$proof/video-0330.json"
 quit_app
-start_app mo-lai-0329
+start_app mo-lai-0330
 ready 'Thành phẩm'
-play '05-phat-mp4-0329-sau-khi-mo-lai'
+play '05-phat-mp4-0330-sau-khi-mo-lai'
 [[ "$(hash "$new_out")" == "$new_hash" && "$(hash "$old_out")" == "$old_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 
 if [[ "$mode" == thay ]]; then
@@ -286,9 +286,9 @@ fi
 quit_app
 
 # Giữ bản đã nâng ở chỗ riêng, rồi phục hồi đúng đường dẫn kho thử mà bản cũ đã lưu.
-mv "$installed" "$scratch/ban-0329.app"
-mv "$data/du-an" "$db" "$scratch/kho-0329/"
-for ext in shm wal; do if [[ -f "$db-$ext" ]]; then mv "$db-$ext" "$scratch/kho-0329/"; fi; done
+mv "$installed" "$scratch/ban-0330.app"
+mv "$data/du-an" "$db" "$scratch/kho-0330/"
+for ext in shm wal; do if [[ -f "$db-$ext" ]]; then mv "$db-$ext" "$scratch/kho-0330/"; fi; done
 ditto "$scratch/ban-sao/du-an" "$data/du-an"
 cp "$scratch/ban-sao/phong-dung.db" "$db"
 tar -xzf "$old" -C "$scratch"
@@ -301,7 +301,7 @@ fi
 start_app quay-lui
 ready 'Lưu trữ · 1'
 capture '06-quay-lui-mo-duoc-kho-cu'
-[[ "$(hash "$old_out")" == "$old_hash" && "$(hash "$scratch/kho-0329/${new_out#"$data/"}")" == "$new_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
+[[ "$(hash "$old_out")" == "$old_hash" && "$(hash "$scratch/kho-0330/${new_out#"$data/"}")" == "$new_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 snapshot > "$proof/lich-su-quay-lui.txt"
 cmp "$proof/lich-su-truoc.txt" "$proof/lich-su-quay-lui.txt"
 [[ "$(sqlite3 -readonly "$db" 'PRAGMA integrity_check;')" == ok ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
@@ -316,6 +316,6 @@ fi
 quit_app
 jq -n --arg tuMoLai "$tu_mo_lai" --arg os "$(sw_vers -productVersion)" --arg chip "$arch" --arg mode "$mode" --arg worker "$worker" \
   --arg package "$(hash "$new")" --arg old "$old_hash" --arg new "$new_hash" --argjson versions "$so_ban" --argjson oldPlay "$old_play" \
-  '{tuMoLai:$tuMoLai,macOS:$os,chip:$chip,cachCapNhat:$mode,tu:"0.3.26",den:"0.3.29",workerSha256:$worker,goiSha256:$package,shaVideoCu:$old,shaVideoMoi:$new,soBanSua:$versions,baoToanKho:true,moLaiPhat:true,quayLuiBangBanSao:true,phatLaiBangBanCu:$oldPlay}' |
+  '{tuMoLai:$tuMoLai,macOS:$os,chip:$chip,cachCapNhat:$mode,tu:"0.3.26",den:"0.3.30",workerSha256:$worker,goiSha256:$package,shaVideoCu:$old,shaVideoMoi:$new,soBanSua:$versions,baoToanKho:true,moLaiPhat:true,quayLuiBangBanSao:true,phatLaiBangBanCu:$oldPlay}' |
   tee "$proof/ket-qua.json"
 [[ "$tu_mo_lai" != KHONG* ]] || { echo "Nâng cấp đạt nhưng không tự mở lại: $tu_mo_lai" >&2; exit 1; }

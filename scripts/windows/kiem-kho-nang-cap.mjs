@@ -117,11 +117,11 @@ try {
         const evidence = join(work, 'minh-chung');
         await mkdir(evidence, { recursive: true });
         await copyFile(video.path, join(evidence, 'Veo-truoc-0323.mp4'));
-        await copyFile(current, join(evidence, 'Veo-sau-0329.mp4'));
+        await copyFile(current, join(evidence, 'Veo-sau-0330.mp4'));
         await writeFile(join(evidence, 'ket-qua.json'), JSON.stringify({
             scenario: process.env.VEO_QA_CASE, history: old.revs.length, preservedFiles: hashes.length,
             frames: Number(streams[0].nb_frames), ssim, platform: process.platform,
-            from: '0.3.26', to: '0.3.29', workerSha256: await sha(join(worker, 'dung-app.mjs')),
+            from: '0.3.26', to: '0.3.30', workerSha256: await sha(join(worker, 'dung-app.mjs')),
             oldMp4Sha256: await sha(video.path), newMp4Sha256: await sha(current), uiExportAndReopen: true,
         }, null, 2) + '\n');
         console.log('Giữ ' + old.revs.length + ' phiên bản và ' + hashes.length + ' tệp. MP4 xuất từ Vèo có ' + streams[0].nb_frames + ' khung, SSIM ' + ssim + '.');
