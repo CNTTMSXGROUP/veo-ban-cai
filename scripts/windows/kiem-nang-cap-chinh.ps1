@@ -163,7 +163,24 @@ try {
     if (!$App.WaitForExit(25000)) { throw 'Không đóng được bản 0.3.26.' }
     $P = Start-Process $New -ArgumentList @('/P','/UPDATE') -PassThru
     Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
-    if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài đè 0.3.30 quá thời gian.' }
+    foreach ($Round in 1..8) {
+      if ($P.WaitForExit(30000)) { break }
+      $P.Refresh()
+      Write-Host "Cài đè vòng $Round cửa sổ $($P.MainWindowTitle) phiên bản $(Get-AppFileVersion)"
+      Get-CimInstance Win32_Process | Where-Object {
+        $_.ParentProcessId -eq $P.Id -or $_.ExecutablePath -like "$Install*"
+      } | Select-Object Name,ProcessId,ParentProcessId,ExecutablePath,CommandLine | Format-Table -Wrap | Out-String | Write-Host
+      try {
+        $null = Save-Ui $P "02a-trinh-cai-$Round"
+        if ($P.MainWindowHandle -ne [IntPtr]::Zero) {
+          $Dialog = [System.Windows.Automation.AutomationElement]::FromHandle($P.MainWindowHandle)
+          $Dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) |
+              ForEach-Object { "$($_.Current.ControlType.ProgrammaticName) $($_.Current.Name)" } |
+              Where-Object { $_.Trim() } | Select-Object -First 35 | ForEach-Object { Write-Host $_ }
+        }
+      } catch { Write-Host "Không đọc được cửa sổ trình cài $($_.Exception.Message)" }
+    }
+    if (!$P.HasExited) { $P.Kill($true); throw 'Cài đè 0.3.30 quá thời gian.' }
     if ($P.ExitCode -ne 0) { throw "Bộ cài 0.3.30 trả mã $($P.ExitCode)." }
   } else {
     $Button = Wait-Moc {
