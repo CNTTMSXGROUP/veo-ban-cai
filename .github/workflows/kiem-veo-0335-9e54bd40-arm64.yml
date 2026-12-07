@@ -1,8 +1,8 @@
-name: Kiểm Vèo 0.3.34 trên Mac chip Apple
+name: Kiểm Vèo 0.3.35 trên Mac chip Apple
 on:
   push:
-    branches: [kiem-veo-0334-c2312b84]
-    paths: [.github/workflows/kiem-veo-0334-c2312b84-arm64.yml]
+    branches: [kiem-veo-0335-9e54bd40]
+    paths: [.github/workflows/kiem-veo-0335-9e54bd40-arm64.yml]
 permissions:
   contents: write
 jobs:
@@ -14,17 +14,17 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VEO_QA_WORKER_SHA: 4b588bec22746bc50c16ee76972fc3c65c21db019bf5c7cf4bc81df648092ab9
+          VEO_QA_WORKER_SHA: ec32f861df79248fce3d6de321985c1dcdb0d03c2ad80320363bf97b61864f86
         run: |
           set -euo pipefail
           qa="$RUNNER_TEMP/veo-qa-mac-cap-nhat"
           mkdir -p "$qa/cu" "$qa/moi"
           cd "$qa"
-          ten_cu=Veo_0.3.33_aarch64.app.tar.gz; ten_moi=Veo_0.3.34_aarch64.app.tar.gz
-          gh release download v0.3.33 -R "$GITHUB_REPOSITORY" --dir cu --pattern "$ten_cu"
-          gh release download v0.3.34 -R "$GITHUB_REPOSITORY" --dir moi --pattern "$ten_moi"
+          ten_cu=Veo_0.3.34_aarch64.app.tar.gz; ten_moi=Veo_0.3.35_aarch64.app.tar.gz
+          gh release download v0.3.34 -R "$GITHUB_REPOSITORY" --dir cu --pattern "$ten_cu"
+          gh release download v0.3.35 -R "$GITHUB_REPOSITORY" --dir moi --pattern "$ten_moi"
           gh release download veo-qa-windows-20261126-7bc6cdf -R "$GITHUB_REPOSITORY" --pattern qa-upgrade-voice.mp4
-          printf '%s\n' "16a9deaff675b90a4c371e1421bc4a7ec9163311f382c6788ca144e6e0e9cad4  cu/$ten_cu" "5718612367b59a0dd166572fb2c6b65dbcd945ddc788402e32e267c7eebaa720  moi/$ten_moi" '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71  qa-upgrade-voice.mp4' | shasum -a 256 -c --strict
+          printf '%s\n' "5718612367b59a0dd166572fb2c6b65dbcd945ddc788402e32e267c7eebaa720  cu/$ten_cu" "fb662684bc51f90cbfcaee90126745c9199de93a9bed0c486b89544a49f25eb7  moi/$ten_moi" '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71  qa-upgrade-voice.mp4' | shasum -a 256 -c --strict
           curl -fLsS --max-time 140 --retry 2 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o ggml-base.en-q5_1.bin
           printf '%s\n' '4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f  ggml-base.en-q5_1.bin' | shasum -a 256 -c --strict
           base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/scripts/mac"
@@ -35,7 +35,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: veo-0334-mac-arm64-c2312b84
+          name: veo-0335-mac-arm64-9e54bd40
           path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
           if-no-files-found: warn
           retention-days: 30
