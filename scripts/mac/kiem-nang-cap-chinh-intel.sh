@@ -262,7 +262,7 @@ if [[ "$mode" == thay ]]; then
   mau225="$HOME/Documents/QA 225 Clip Moi.mp4"
   "$runtime/ffmpeg" -v error -f lavfi -i testsrc2=size=640x360:rate=30 -f lavfi -i sine=frequency=440:sample_rate=48000 \
     -t 55 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$mau225"
-  click 'Thả clip quay thô'
+  click 'Thả clip quay thô Kéo từ máy vào đây hoặc bấm chọn tệp'
   ui wait 'Chọn clip quay thô' 12
   ui key-app 5 shift-cmd
   sleep .6
