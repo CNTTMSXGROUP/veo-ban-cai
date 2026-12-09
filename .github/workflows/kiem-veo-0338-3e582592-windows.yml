@@ -41,3 +41,5 @@ jobs:
           path: ${{ runner.temp }}/veo-qa-0338-win/minh-chung
           if-no-files-found: warn
           retention-days: 30
+
+# retrigger after updating kiem-kho-nang-cap.mjs to 0.3.37->0.3.38
