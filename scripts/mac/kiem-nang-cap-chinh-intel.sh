@@ -176,7 +176,7 @@ else
   export NO_PROXY='127.0.0.1,localhost,github.com,githubusercontent.com'
   unset VEO_PHAN_CHAY_GOC
   start_app doi
-  ready 'Ngoại tuyến'
+  ready 'Thả clip quay thô'
   for try in {1..60}; do
     if ui wait 'Cập nhật ngay' 1 2>/dev/null; then ui enter-app 'Để sau' 3 || true; fi
     if ui wait 'Dùng ngay' .5 2>/dev/null; then ui enter-app 'Dùng ngay' 2 || true; fi

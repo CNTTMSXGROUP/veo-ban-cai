@@ -39,3 +39,5 @@ jobs:
           path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
           if-no-files-found: warn
           retention-days: 30
+
+# wait for main workspace ready label instead of offline badge on fast ARM64
