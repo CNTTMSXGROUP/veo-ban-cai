@@ -39,3 +39,5 @@ jobs:
           path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
           if-no-files-found: warn
           retention-days: 30
+
+# trigger draft QA v0.3.36 -> v0.3.37
