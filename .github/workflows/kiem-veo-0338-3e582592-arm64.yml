@@ -41,3 +41,4 @@ jobs:
           retention-days: 30
 
 # wait for main workspace ready label instead of offline badge on fast ARM64
+# match exact footer button label Veo 0.3.37
