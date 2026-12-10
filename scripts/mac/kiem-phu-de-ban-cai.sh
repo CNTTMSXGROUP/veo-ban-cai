@@ -168,9 +168,9 @@ click 'Hiệu ứng hình' || true
 buoc 05-hieu-ung
 click 'Bộ lọc' || true
 buoc 06-bo-loc
-click 'Portra 400*' || true
+click 'Sáng trong*' || true
 sleep 4
-buoc 07-portra-400
+buoc 07-ap-mau-sang-trong
 quit_app
 gieo doc
 cp "$qa/trang.json" "$proof/trang-sau.json"
