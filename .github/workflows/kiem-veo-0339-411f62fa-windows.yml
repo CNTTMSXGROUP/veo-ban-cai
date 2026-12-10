@@ -1,8 +1,8 @@
-name: Kiểm cài và phát MP4 bằng Vèo Windows 0.3.38
+name: Kiểm cài và phát MP4 bằng Vèo Windows 0.3.39
 on:
   push:
-    branches: [kiem-veo-0338-3e582592]
-    paths: [.github/workflows/kiem-veo-0338-3e582592-windows.yml]
+    branches: [kiem-veo-0339-411f62fa]
+    paths: [.github/workflows/kiem-veo-0339-411f62fa-windows.yml]
 permissions:
   contents: write
 jobs:
@@ -10,21 +10,21 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 22
     steps:
-      - name: Tự cập nhật từ bản công khai 0.3.38, xuất và phát MP4
+      - name: Cài đè bản nháp 0.3.39 lên 0.3.38, xuất và phát MP4
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          VEO_QA_WORKER_SHA: a49c622d58bf2cd85d5376f354cc6213d5201d3cb0293c0f4bacb7a7ab9ca457
+          VEO_QA_WORKER_SHA: 5070beac158793eec705ed4fc8abaecfb9fa27b589bedb389fdc2b4445a8f386
         run: |
           $ErrorActionPreference = 'Stop'
-          $Qa = Join-Path $env:RUNNER_TEMP 'veo-qa-0338-win'
+          $Qa = Join-Path $env:RUNNER_TEMP 'veo-qa-0339-win'
           New-Item -ItemType Directory -Path $Qa | Out-Null
           function Tai-Va-Kiem($Tag, $Name, $Hash) {
             gh release download $Tag -R $env:GITHUB_REPOSITORY --dir $Qa --pattern $Name
             if ($LASTEXITCODE -ne 0 -or (Get-FileHash (Join-Path $Qa $Name)).Hash -ne $Hash) { throw "Sai hoặc thiếu tệp $Name." }
           }
-          Tai-Va-Kiem 'v0.3.37' 'Veo_0.3.37_x64-setup.exe' '595a41e2e35659b93eac0d4be6ddecbf36e47504495b8150f85ca21ed219660d'
           Tai-Va-Kiem 'v0.3.38' 'Veo_0.3.38_x64-setup.exe' '5b0a4661e4d22760f256065233a610f28a006b462d91de9357a473edb96723a4'
+          Tai-Va-Kiem 'v0.3.39' 'Veo_0.3.39_x64-setup.exe' '291d584c1a5ae5ae36aa60a2e4f8967a7a0b368ec0d817e07dc3a4cd2ee9efb7'
           Tai-Va-Kiem 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71'
           $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
           curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o $Model
@@ -32,14 +32,14 @@ jobs:
           foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs') {
             Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/windows/$Name" -OutFile (Join-Path $Qa $Name)
           }
-          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo that
+          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo thay
           if ($LASTEXITCODE -ne 0) { throw 'Kiểm cài, xuất và phát MP4 thất bại.' }
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: veo-0338-windows-3e582592
-          path: ${{ runner.temp }}/veo-qa-0338-win/minh-chung
+          name: veo-0339-windows-411f62fa
+          path: ${{ runner.temp }}/veo-qa-0339-win/minh-chung
           if-no-files-found: warn
           retention-days: 30
 
-# retrigger after updating kiem-kho-nang-cap.mjs to 0.3.37->0.3.38
+# retrigger after updating kiem-kho-nang-cap.mjs to 0.3.38->0.3.39
