@@ -127,6 +127,10 @@ if command == "dump" {
         }
         exit(0)
     }
+    if command != "wait" {
+        AXUIElementPerformAction(element, "AXScrollToVisible" as CFString)
+        Thread.sleep(forTimeInterval: 0.6)
+    }
     if command == "burst" {
         if !app.isActive { _ = app.activate(options: []); Thread.sleep(forTimeInterval: 0.2) }
         guard let box = rect(element), args.count >= 4, let n = Int(args[3]) else { fail("Sai lệnh bấm liền.") }

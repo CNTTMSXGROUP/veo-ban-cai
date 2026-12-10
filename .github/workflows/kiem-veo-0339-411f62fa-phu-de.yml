@@ -39,3 +39,5 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+# chạy lại: cuộn nút vào vùng nhìn thấy trước khi bấm
