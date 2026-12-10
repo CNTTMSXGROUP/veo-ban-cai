@@ -107,7 +107,7 @@ $InstallArgs = if ($Custom) { @('/S',"/D=$Install") } else { @('/S') }
 $P = Start-Process $Old -ArgumentList $InstallArgs -PassThru
 Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
 if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài 0.3.38 quá thời gian.' }
-if ($P.ExitCode -ne 0 -or (Get-AppFileVersion) -notmatch '^0\.3\.37(\.0)?$') { throw 'Sai phiên bản trước cập nhật.' }
+if ($P.ExitCode -ne 0 -or (Get-AppFileVersion) -notmatch '^0\.3\.38(\.0)?$') { throw 'Sai phiên bản trước cập nhật.' }
 $OldHash = (Get-FileHash -LiteralPath $AppFile).Hash
 & (Join-Path $Install 'node.exe') $Seed 'truoc' $Install $Qa
 if ($LASTEXITCODE -ne 0) { throw 'Không tạo được kho thử 0.3.38.' }
@@ -199,8 +199,8 @@ try {
     if (!$App.WaitForExit(120000)) { throw 'Vèo 0.3.38 còn chạy sau lệnh cài.' }
   }
   $null = Wait-Moc {
-    (Get-AppFileVersion) -match '^0\.3\.38(\.0)?$' -and
-      (Get-ItemPropertyValue -Path $Key -Name DisplayVersion -ErrorAction SilentlyContinue) -match '^0\.3\.38(\.0)?$'
+    (Get-AppFileVersion) -match '^0\.3\.39(\.0)?$' -and
+      (Get-ItemPropertyValue -Path $Key -Name DisplayVersion -ErrorAction SilentlyContinue) -match '^0\.3\.39(\.0)?$'
   } 180 'Trình cài chưa hoàn tất nâng tại chỗ lên 0.3.39.'
   $Location = (Get-ItemPropertyValue -Path $Key -Name InstallLocation).Trim('"')
   if ($Location -ne $Install) { throw "Bộ cài đã đổi thư mục cài: $Location" }

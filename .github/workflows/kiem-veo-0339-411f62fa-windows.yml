@@ -43,3 +43,5 @@ jobs:
           retention-days: 30
 
 # retrigger after updating kiem-kho-nang-cap.mjs to 0.3.38->0.3.39
+
+# chạy lại sau khi sửa chỗ kiểm phiên bản cũ trong kịch bản cài
