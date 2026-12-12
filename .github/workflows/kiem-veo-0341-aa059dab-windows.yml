@@ -43,3 +43,5 @@ jobs:
           retention-days: 30
 
 # retrigger after updating kiem-kho-nang-cap.mjs to 0.3.40->0.3.41
+
+# Chờ hộp Có gì mới sau khi mở kho.
