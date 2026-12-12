@@ -10,7 +10,8 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 22
     steps:
-      - name: Thử bộ cài từ 0.3.41 lên 0.3.42, xuất và phát MP4
+      - name: Tải và kiểm SHA-256 hai bộ cài, clip và mô hình
+        timeout-minutes: 5
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,6 +32,16 @@ jobs:
           curl -fsSL --retry 2 --max-time 30 "$base/bam-cua-so-nang-cap-intel.swift" -o "$qa/bam-cua-so.swift"
           curl -fsSL --retry 2 --max-time 30 "$base/kiem-nang-cap-chinh-intel.sh" -o "$qa/kiem-nang-cap-chinh.sh"
           curl -fsSL --retry 2 --max-time 30 "$base/tao-kho-0323.mjs" -o "$qa/tao-kho-0323.mjs"
+      - name: Thử bộ cài từ 0.3.41 lên 0.3.42, xuất và phát MP4
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VEO_QA_WORKER_SHA: a1edc3f72843e1a0915b8c1dcd5206b28f1aefec0c70ac7a44f51b1ce058c542
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/veo-qa-mac-cap-nhat"
+          ten_cu=Veo_0.3.41_x64.app.tar.gz; ten_moi=Veo_0.3.42_x64.app.tar.gz
+          cd "$qa"
           bash "$qa/kiem-nang-cap-chinh.sh" "$qa" "$qa/cu/$ten_cu" "$qa/moi/$ten_moi" thay
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
