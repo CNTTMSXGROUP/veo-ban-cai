@@ -6,7 +6,7 @@ qa="${1:?thư mục thử}"
 proof="$qa/minh-chung"
 scratch="$qa/lam"
 data="$HOME/Library/Application Support/vn.msxgroup.phongdung"
-cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.41.bin"
+cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.42.bin"
 arch="$(uname -m)"
 runtime_arch="$arch"
 if [[ "$arch" == arm64 ]]; then runtime_arch=aarch64; fi
@@ -15,7 +15,7 @@ installed="$scratch/Vèo.app"
 bin="$installed/Contents/MacOS/msx-phong-dung"
 db="$data/phong-dung.db"
 old="${2:?gói 0.3.38}"
-new="${3:?gói 0.3.41}"
+new="${3:?gói 0.3.42}"
 mode="${4:?thay hoặc that}"
 [[ "$mode" == thay || "$mode" == that ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 app_pid='' server_pid='' proxy='' hosts_changed=''
@@ -61,7 +61,7 @@ codesign --verify --deep --strict "$installed"
 [[ "$(lipo -archs "$bin")" == "$arch" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$installed/Contents/Info.plist"; }
 hash() { shasum -a 256 "$1" | awk '{print $1}'; }
-[[ "$(version)" == '0.3.41' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
+[[ "$(version)" == '0.3.42' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 [[ "$(hash "$installed/Contents/Resources/worker/dung-app.mjs")" == "$VEO_QA_WORKER_SHA" ]]
 cp "$installed/Contents/Resources/phan-chay.json" "$scratch/goi-cu.json"
 tar -xOf "$new" 'Vèo.app/Contents/Resources/phan-chay.json' > "$scratch/goi-moi.json"
@@ -179,7 +179,7 @@ ui wait '720p' 12
 click '720p'
 ui click-app 'Tên tệp'
 ui key-app 0 cmd
-printf '%s' 'TEST Merman 0341' | pbcopy
+printf '%s' 'TEST Merman 0342' | pbcopy
 ui paste-app 'Tên tệp'
 ui key-app 48
 capture '05-xuat'
@@ -194,6 +194,47 @@ new_out="$(find "$data/du-an" -path '*/xuat/*' -name '*TEST*Merman*mp4' -type f 
 test -s "$new_out"
 cp "$new_out" "$proof/TEST-Merman.mp4"
 "$runtime/ffprobe" -v error -show_entries stream=codec_name,width,height,nb_frames -of json "$new_out" > "$proof/mp4.json"
+sqlite3 -readonly "$db" "SELECT job_json FROM projects WHERE json_extract(job_json, '$.kind') = 'xuat' ORDER BY json_extract(job_json, '$.endedAt') DESC LIMIT 1;" > "$proof/viec-720.json"
+python3 - "$proof/viec-720.json" <<'E'
+import json,sys
+j=json.load(open(sys.argv[1]))
+print('Tron',j['thongSo'].get('demTieng'),j['xuat'].get('res'),j['endedAt']-j['startedAt'])
+assert j['state']=='xong' and j['thongSo']['demTieng'] is False
+E
+click 'Xuất'
+ui wait '1080p' 12
+click '1080p'
+ui click-app 'Tên tệp'
+ui key-app 0 cmd
+printf '%s' 'TEST Lap 0342' | pbcopy
+ui paste-app 'Tên tệp'
+ui key-app 48
+capture 'lap-05-xuat'
+click 'Xuất 1 tệp'
+if ui wait 'Vẫn xuất' 1 2>/dev/null; then click 'Vẫn xuất'; fi
+capture 'lap-06-dang-xuat'
+ui dump x > "$proof/cay-06.txt"
+ui wait 'Đã xuất video' 120
+buoc lap-07-da-xuat
+xem 'Xem' lap-08-xem-ngay
+new_out="$(find "$data/du-an" -path '*/xuat/*' -name '*TEST*Lap*mp4' -type f -print)"
+test -s "$new_out"
+cp "$new_out" "$proof/TEST-Lap.mp4"
+"$runtime/ffprobe" -v error -show_entries stream=codec_name,width,height,nb_frames -of json "$new_out" > "$proof/mp4-lap.json"
+sqlite3 -readonly "$db" "SELECT job_json FROM projects WHERE json_extract(job_json, '$.kind') = 'xuat' ORDER BY json_extract(job_json, '$.endedAt') DESC LIMIT 1;" > "$proof/viec-1080.json"
+python3 - "$proof/viec-1080.json" <<'E'
+import json,sys
+j=json.load(open(sys.argv[1]))
+print('Tron',j['thongSo'].get('demTieng'),j['xuat'].get('res'),j['endedAt']-j['startedAt'])
+assert j['state']=='xong' and j['thongSo']['demTieng'] is True
+E
+python3 - "$proof" <<'E'
+import json,sys
+for f,w in [('mp4',720),('mp4-lap',1080)]:
+ streams=json.load(open(sys.argv[1]+'/'+f+'.json'))['streams']
+ assert {s['codec_name'] for s in streams}=={'aac','h264'}
+ assert any(s.get('width')==w for s in streams)
+E
 quit_app
 start_app mo-lai
 ready 'Tìm video'
@@ -201,7 +242,7 @@ if ! ui wait 'Lịch sử xuất' 3;then click 'Sửa tay';fi
 sleep 1
 click 'Lịch sử xuất'
 buoc 09-mo-lai
-nut="$(sed -n 's/^AXButton .*\(Xem [^|]*TEST Merman 0341.mp4\) |.*/\1/p' "$proof/cay-09-mo-lai.txt" | head -1)"
+nut="$(sed -n 's/^AXButton .*\(Xem [^|]*TEST Merman 0342.mp4\) |.*/\1/p' "$proof/cay-09-mo-lai.txt" | head -1)"
 test -n "$nut"
 xem "$nut" 10-phat-lai
 quit_app
