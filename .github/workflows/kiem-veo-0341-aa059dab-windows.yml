@@ -1,0 +1,45 @@
+name: Kiểm cài và phát MP4 bằng Vèo Windows 0.3.41
+on:
+  push:
+    branches: [kiem-veo-0341-aa059dab]
+    paths: [.github/workflows/kiem-veo-0341-aa059dab-windows.yml]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - name: Thử bộ cài từ 0.3.40 lên 0.3.41, xuất và phát MP4
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VEO_QA_WORKER_SHA: 6cc9665f71e064b38521260c84598344880a01e1c725ef454dca41ffad05a85c
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Qa = Join-Path $env:RUNNER_TEMP 'veo-qa-0341-win'
+          New-Item -ItemType Directory -Path $Qa | Out-Null
+          function Tai-Va-Kiem($Tag, $Name, $Hash) {
+            gh release download $Tag -R $env:GITHUB_REPOSITORY --dir $Qa --pattern $Name
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash (Join-Path $Qa $Name)).Hash -ne $Hash) { throw "Sai hoặc thiếu tệp $Name." }
+          }
+          Tai-Va-Kiem 'v0.3.40' 'Veo_0.3.40_x64-setup.exe' '7f81b066fcf6d504c321aec105756d64206f352918fafa9415640e654d1cca49'
+          Tai-Va-Kiem 'v0.3.41' 'Veo_0.3.41_x64-setup.exe' 'e24a59737928a2f86765ae087a5f351341f4d848bcdf137c54a30fd93ca7c14e'
+          Tai-Va-Kiem 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71'
+          $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
+          curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o $Model
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $Model).Hash -ne '4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f') { throw 'Sai model tiếng Anh.' }
+          foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs') {
+            Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/windows/$Name" -OutFile (Join-Path $Qa $Name)
+          }
+          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo thay
+          if ($LASTEXITCODE -ne 0) { throw 'Kiểm cài, xuất và phát MP4 thất bại.' }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: veo-0341-windows-aa059dab
+          path: ${{ runner.temp }}/veo-qa-0341-win/minh-chung
+          if-no-files-found: warn
+          retention-days: 30
+
+# retrigger after updating kiem-kho-nang-cap.mjs to 0.3.40->0.3.41
