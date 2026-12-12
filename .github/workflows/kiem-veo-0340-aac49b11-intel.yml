@@ -1,0 +1,41 @@
+name: Kiểm Vèo 0.3.40 trên Mac Intel
+on:
+  push:
+    branches: [kiem-veo-0340-aac49b11]
+    paths: [.github/workflows/kiem-veo-0340-aac49b11-intel.yml]
+permissions:
+  contents: write
+jobs:
+  mac-intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 22
+    steps:
+      - name: Cài bản nháp từ 0.3.39 lên 0.3.40, xuất và phát MP4
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VEO_QA_WORKER_SHA: 6cc9665f71e064b38521260c84598344880a01e1c725ef454dca41ffad05a85c
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/veo-qa-mac-cap-nhat"
+          mkdir -p "$qa/cu" "$qa/moi"
+          cd "$qa"
+          ten_cu=Veo_0.3.39_x64.app.tar.gz; ten_moi=Veo_0.3.40_x64.app.tar.gz
+          gh release download v0.3.39 -R "$GITHUB_REPOSITORY" --dir cu --pattern "$ten_cu"
+          gh release download v0.3.40 -R "$GITHUB_REPOSITORY" --dir moi --pattern "$ten_moi"
+          gh release download veo-qa-windows-20261126-7bc6cdf -R "$GITHUB_REPOSITORY" --pattern qa-upgrade-voice.mp4
+          printf '%s\n' "89c8f741a65f9656827d348630200f2d107c91edab37779df4d7f0c88668d6ea  cu/$ten_cu" "70200cd443df27e2fff13ce1fa65a5fc3bdd1c3bb78ff743a5d403cba8ba3b3e  moi/$ten_moi" '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71  qa-upgrade-voice.mp4' | shasum -a 256 -c --strict
+          curl -fLsS --max-time 140 --retry 2 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o ggml-base.en-q5_1.bin
+          printf '%s\n' '4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f  ggml-base.en-q5_1.bin' | shasum -a 256 -c --strict
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/scripts/mac"
+          curl -fsSL --retry 2 --max-time 30 "$base/bam-cua-so-nang-cap-intel.swift" -o "$qa/bam-cua-so.swift"
+          curl -fsSL --retry 2 --max-time 30 "$base/kiem-nang-cap-chinh-intel.sh" -o "$qa/kiem-nang-cap-chinh.sh"
+          curl -fsSL --retry 2 --max-time 30 "$base/tao-kho-0323.mjs" -o "$qa/tao-kho-0323.mjs"
+          bash "$qa/kiem-nang-cap-chinh.sh" "$qa" "$qa/cu/$ten_cu" "$qa/moi/$ten_moi" thay
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: veo-0340-mac-intel-aac49b11
+          path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
+          if-no-files-found: warn
+          retention-days: 30
