@@ -38,3 +38,5 @@ jobs:
           path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
           if-no-files-found: warn
           retention-days: 30
+
+# Chọn đúng mục trong danh sách và lịch sử.

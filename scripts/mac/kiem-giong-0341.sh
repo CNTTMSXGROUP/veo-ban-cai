@@ -161,8 +161,9 @@ ui enter-app 'Gemini TTS'
 sleep .6
 ui enter-app 'Giọng đọc*'
 sleep .6
-ui enter-app 'Puck'
+ui click-text 'Puck'
 buoc 13-chon-giong
+grep -q "AXComboBox.*Puck" "$proof/cay-13-chon-giong.txt"
 ui enter-app 'Máy này'
 buoc 14-may
 ui key-app 53

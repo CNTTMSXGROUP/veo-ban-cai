@@ -190,7 +190,7 @@ ui dump x > "$proof/cay-06.txt"
 ui wait 'Đã xuất video' 120
 buoc 07-da-xuat
 xem 'Xem' 08-xem-ngay
-new_out="$(find "$data/du-an" -path '*/xuat/*' -name 'TEST*Merman*mp4' -type f -print -quit)"
+new_out="$(find "$data/du-an" -path '*/xuat/*' -name '*TEST*Merman*mp4' -type f -print)"
 test -s "$new_out"
 cp "$new_out" "$proof/TEST-Merman.mp4"
 "$runtime/ffprobe" -v error -show_entries stream=codec_name,width,height,nb_frames -of json "$new_out" > "$proof/mp4.json"
@@ -201,5 +201,7 @@ if ! ui wait 'Lịch sử xuất' 3;then click 'Sửa tay';fi
 sleep 1
 click 'Lịch sử xuất'
 buoc 09-mo-lai
-xem 'Xem TEST*' 10-phat-lai
+nut="$(sed -n 's/^AXButton .*\(Xem [^|]*TEST Merman 0341.mp4\) |.*/\1/p' "$proof/cay-09-mo-lai.txt" | head -1)"
+test -n "$nut"
+xem "$nut" 10-phat-lai
 quit_app
