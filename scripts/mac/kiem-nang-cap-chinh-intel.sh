@@ -265,6 +265,12 @@ done
 cmp "$proof/video-0.3.40.json" "$proof/video-0341.json"
 quit_app
 start_app mo-lai-0341
+# Khi kho mở ở Lưu trữ, video vừa xuất lại nằm trong Đang làm.
+ready 'Đang làm · 1'
+if ! ui wait 'Thành phẩm' 3 2>/dev/null; then
+  capture '05a-chon-lai-dang-lam'
+  ui enter-app 'Đang làm · 1'
+fi
 ready 'Thành phẩm'
 play '05-phat-mp4-0341-sau-khi-mo-lai'
 [[ "$(hash "$new_out")" == "$new_hash" && "$(hash "$old_out")" == "$old_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
