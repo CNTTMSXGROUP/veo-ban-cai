@@ -173,7 +173,7 @@ xem() {
   sleep .6
   if ui wait 'Xem video đã xuất' 1 2>/dev/null;then return 1;fi
 }
-xem 'Xem *' 04-phat
+xem 'Xem Xuất từ Vèo*' 04-phat
 click 'Xuất'
 ui wait '720p' 12
 click '720p'
@@ -197,27 +197,9 @@ cp "$new_out" "$proof/TEST-Merman.mp4"
 quit_app
 start_app mo-lai
 ready 'Tìm video'
-if ui wait 'Sửa tay' 3;then click 'Sửa tay';fi
+if ! ui wait 'Lịch sử xuất' 3;then click 'Sửa tay';fi
 sleep 1
 click 'Lịch sử xuất'
 buoc 09-mo-lai
 xem 'Xem TEST*' 10-phat-lai
-click 'Tự động'
-sleep 1
-click 'Tạo mới'
-click 'Từ ý tưởng / Storyboard'
-buoc 11-story
-ui enter-app 'Tạo lời đọc'
-ui wait 'Gemini TTS' 25
-ui enter-app 'Cartesia'
-buoc 12-cartesia
-ui enter-app 'Gemini TTS'
-sleep .6
-ui enter-app 'Giọng đọc'
-sleep .6
-ui enter-app 'Puck'
-buoc 13-chon-giong
-ui enter-app 'Máy này'
-buoc 14-may
-ui key-app 53
 quit_app

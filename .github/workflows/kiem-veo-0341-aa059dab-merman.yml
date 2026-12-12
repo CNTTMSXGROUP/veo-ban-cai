@@ -1,4 +1,4 @@
-name: Thử Merman trong bản cài 0.3.41
+name: Xem tệp xuất Merman trong bản cài 0.3.41
 on:
   push:
     branches: [kiem-veo-0341-aa059dab]
