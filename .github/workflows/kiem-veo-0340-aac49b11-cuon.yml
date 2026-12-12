@@ -4,7 +4,7 @@ on:
     branches: [kiem-veo-0340-aac49b11]
     paths: [.github/workflows/kiem-veo-0340-aac49b11-cuon.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   mac-arm64:
     runs-on: macos-15
