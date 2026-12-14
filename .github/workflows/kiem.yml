@@ -1,0 +1,122 @@
+# Thử bộ cài Vèo trên máy thuê của GitHub. Kho mã gọi từng nền tảng ngay khi đóng gói xong nền tảng đó.
+#   che_do thay : trước khi công bố, cài đè bộ cài từ bản nháp `tag` lên bản đang phát hành
+#   che_do that : sau khi công bố, bản cũ tự cập nhật từ kênh công khai
+# Bài thử nằm trong kiem/, số bản điền lúc chạy (kiem/ghi-so-ban.mjs).
+name: Kiểm bản cài
+run-name: "Kiểm ${{ github.event.client_payload.moi || inputs.moi }} ${{ github.event.client_payload.nen_tang || inputs.nen_tang }} ${{ github.event.client_payload.che_do || inputs.che_do }} ${{ github.event.client_payload.sha || inputs.sha }}"
+on:
+  repository_dispatch:
+    types: [kiem-ban-cai]
+  workflow_dispatch:
+    inputs:
+      nen_tang: { type: choice, options: [arm64, intel, windows], required: true }
+      che_do: { type: choice, options: [thay, that], required: true }
+      tag: { description: Mục phát hành chứa bộ cài mới, required: true }
+      moi: { description: Số bản mới, required: true }
+      cu: { description: Số bản đang phát hành, required: true }
+      truoc: { description: Số bản trước nữa, required: true }
+      sha: { description: SHA-256 của gói cập nhật, required: true }
+      worker: { description: SHA-256 của dung-app.mjs, required: true }
+permissions:
+  contents: write # xem được bản nháp
+env:
+  GH_TOKEN: ${{ github.token }}
+  NEN: ${{ github.event.client_payload.nen_tang || inputs.nen_tang }}
+  CHE_DO: ${{ github.event.client_payload.che_do || inputs.che_do }}
+  TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+  MOI: ${{ github.event.client_payload.moi || inputs.moi }}
+  CU: ${{ github.event.client_payload.cu || inputs.cu }}
+  TRUOC: ${{ github.event.client_payload.truoc || inputs.truoc }}
+  SHA_MOI: ${{ github.event.client_payload.sha || inputs.sha }}
+  VEO_QA_WORKER_SHA: ${{ github.event.client_payload.worker || inputs.worker }}
+  MO_HINH: https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true
+  MO_HINH_SHA: 4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f
+  CLIP_SHA: 4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71
+jobs:
+  mac:
+    if: (github.event.client_payload.nen_tang || inputs.nen_tang) != 'windows'
+    runs-on: ${{ (github.event.client_payload.nen_tang || inputs.nen_tang) == 'intel' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải và kiểm mã
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/veo-qa-mac-cap-nhat"; mkdir -p "$qa/cu" "$qa/moi"; node kiem/ghi-so-ban.mjs kiem/mac "$qa"; cd "$qa"
+          duoi=$([[ $NEN == intel ]] && echo x64 || echo aarch64); ten_cu="Veo_${CU}_$duoi.app.tar.gz"; ten_moi="Veo_${MOI}_$duoi.app.tar.gz"
+          gh release download "v$CU" -R "$GITHUB_REPOSITORY" --dir cu --pattern "$ten_cu" & a=$!
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --dir moi --pattern "$ten_moi" & b=$!
+          gh release download veo-qa-windows-20261126-7bc6cdf -R "$GITHUB_REPOSITORY" --pattern qa-upgrade-voice.mp4 & c=$!
+          curl -fLsS --max-time 140 --retry 2 "$MO_HINH" -o ggml-base.en-q5_1.bin
+          wait $a; wait $b; wait $c
+          sha_cu=$(gh release view "v$CU" -R "$GITHUB_REPOSITORY" --json assets --jq ".assets[]|select(.name==\"$ten_cu\")|.digest[7:]")
+          printf '%s\n' "$sha_cu  cu/$ten_cu" "$SHA_MOI  moi/$ten_moi" "$CLIP_SHA  qa-upgrade-voice.mp4" "$MO_HINH_SHA  ggml-base.en-q5_1.bin" | shasum -a 256 -c --strict
+          echo "GOI_CU=$qa/cu/$ten_cu" >> "$GITHUB_ENV"; echo "GOI_MOI=$qa/moi/$ten_moi" >> "$GITHUB_ENV"
+      - name: Nâng cấp, xuất, phát MP4, quay lui
+        shell: bash
+        run: qa="$RUNNER_TEMP/veo-qa-mac-cap-nhat"; cd "$qa"; bash "$qa/kiem-nang-cap-chinh.sh" "$qa" "$GOI_CU" "$GOI_MOI" "$CHE_DO"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-${{ env.NEN }}-${{ env.MOI }}-${{ env.CHE_DO }}
+          path: ${{ runner.temp }}/veo-qa-mac-cap-nhat/minh-chung
+          if-no-files-found: warn
+          retention-days: 30
+
+  ca-windows:
+    if: (github.event.client_payload.nen_tang || inputs.nen_tang) == 'windows'
+    runs-on: ubuntu-latest
+    outputs: { ca: "${{ steps.x.outputs.ca }}" }
+    steps:
+      # Trước khi công bố: 32 lần Vèo tự tắt chia 8 máy, 10 cảnh tệp đang bị giữ chia 4 máy, mỗi cảnh hai lượt.
+      # Sau khi công bố: bấm Cập nhật ngay trên 6 máy và máy chưa từng có Vèo.
+      - id: x
+        run: |
+          if [[ $CHE_DO == thay ]]; then
+            ca=$(jq -nc '[{ca:"cai-de"},{ca:"cai-moi"}] + [range(1;9)|{ca:"thoat",luot:.,them:"-Lan 4"}] + [("nut","im") as $k|(1,2) as $n|(1,2) as $l|{ca:"dung-san",luot:"\($k)-\($n)-\($l)",them:"-Kieu \($k) -Nhom \($n)"}]')
+          else
+            ca=$(jq -nc '[{ca:"cai-moi"}] + [range(1;7)|{ca:"cai-de",luot:.}]')
+          fi
+          echo "ca=$ca" >> "$GITHUB_OUTPUT"
+  windows:
+    needs: ca-windows
+    name: windows ${{ matrix.ca }} ${{ matrix.luot }}
+    strategy:
+      fail-fast: false
+      matrix: { include: "${{ fromJSON(needs.ca-windows.outputs.ca) }}" }
+    runs-on: windows-latest
+    timeout-minutes: 22
+    env: { CA: "${{ matrix.ca }}", THEM: "${{ matrix.them }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải, kiểm mã rồi thử
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Qa = Join-Path $env:RUNNER_TEMP 'veo-qa'; New-Item -ItemType Directory -Path $Qa | Out-Null
+          node kiem/ghi-so-ban.mjs kiem/windows $Qa; if ($LASTEXITCODE -ne 0) { throw 'Không điền được số bản.' }
+          function Tai($Tag, $Name, $Hash) {
+            if (!$Hash) { $Hash = gh release view $Tag -R $env:GITHUB_REPOSITORY --json assets --jq ".assets[]|select(.name==`"$Name`")|.digest[7:]" }
+            gh release download $Tag -R $env:GITHUB_REPOSITORY --dir $Qa --pattern $Name
+            if ($LASTEXITCODE -ne 0 -or !$Hash -or (Get-FileHash (Join-Path $Qa $Name)).Hash -ne $Hash) { throw "Sai hoặc thiếu tệp $Name." }
+          }
+          Tai "v$env:CU" "Veo_$($env:CU)_x64-setup.exe"
+          Tai $env:TAG "Veo_$($env:MOI)_x64-setup.exe" $env:SHA_MOI
+          if ($env:CA -in 'thoat','dung-san') {
+            Invoke-Expression "& pwsh -NoProfile -STA -File '$(Join-Path $Qa 'so-trinh-cai.ps1')' -Qa '$Qa' -Ca $env:CA $env:THEM"; exit $LASTEXITCODE
+          }
+          Tai 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' $env:CLIP_SHA
+          $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
+          curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error $env:MO_HINH -o $Model
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $Model).Hash -ne $env:MO_HINH_SHA) { throw 'Sai model tiếng Anh.' }
+          if ($env:CA -eq 'cai-moi') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-cai-moi.ps1') -Qa $Qa -CheDo $env:CHE_DO; exit $LASTEXITCODE }
+          Tai "v$env:TRUOC" "Veo_$($env:TRUOC)_x64-setup.exe"
+          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo $env:CHE_DO; exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-${{ matrix.ca }}${{ matrix.luot && format('-{0}', matrix.luot) }}-${{ env.MOI }}-${{ env.CHE_DO }}
+          path: ${{ runner.temp }}/veo-qa/minh-chung
+          if-no-files-found: warn
+          retention-days: 30
