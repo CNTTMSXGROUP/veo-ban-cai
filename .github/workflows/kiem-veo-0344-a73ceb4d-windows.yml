@@ -7,10 +7,13 @@ permissions:
   contents: write
 jobs:
   windows:
+    strategy:
+      fail-fast: false
+      matrix: { luot: [1, 2, 3, 4, 5, 6] }
     runs-on: windows-latest
     timeout-minutes: 22
     steps:
-      - name: Thử bộ cài từ 0.3.43 lên 0.3.44, xuất và phát MP4
+      - name: Tự cập nhật từ 0.3.43 lên 0.3.44, xuất và phát MP4
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,12 +36,12 @@ jobs:
           foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs','soi-treo.ps1') {
             Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/windows/$Name" -OutFile (Join-Path $Qa $Name)
           }
-          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo thay
+          & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo that
           if ($LASTEXITCODE -ne 0) { throw 'Kiểm cài, xuất và phát MP4 thất bại.' }
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: veo-0344-windows-a73ceb4d
+          name: veo-0344-windows-a73ceb4d-${{ matrix.luot }}
           path: ${{ runner.temp }}/veo-qa-0344-win/minh-chung
           if-no-files-found: warn
           retention-days: 30
@@ -49,4 +52,4 @@ jobs:
 
 # Cài 0.3.43 đè lên 0.3.42 bằng đúng tham số của trình cập nhật.
 
-# nhap
+# that
