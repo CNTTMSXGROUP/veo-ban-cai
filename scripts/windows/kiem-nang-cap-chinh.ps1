@@ -108,7 +108,8 @@ $InstallArgs = if ($Custom) { @('/S',"/D=$Install") } else { @('/S') }
 $P = Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList $InstallArgs -PassThru
 if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài 0.3.41 quá thời gian.' }
 if ($P.ExitCode -ne 0 -or (Get-AppFileVersion) -notmatch '^0\.3\.41(\.0)?$') { throw 'Sai phiên bản 0.3.41.' }
-$InstallArgs += '/UPDATE'
+# Đúng tham số trình cập nhật của Vèo dùng.
+$InstallArgs = @('/P','/UPDATE')
 $P = Start-Process $Old -ArgumentList $InstallArgs -PassThru
 Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
 if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài 0.3.42 quá thời gian.' }
