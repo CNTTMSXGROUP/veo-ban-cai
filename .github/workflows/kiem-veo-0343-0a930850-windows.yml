@@ -23,8 +23,9 @@ jobs:
             gh release download $Tag -R $env:GITHUB_REPOSITORY --dir $Qa --pattern $Name
             if ($LASTEXITCODE -ne 0 -or (Get-FileHash (Join-Path $Qa $Name)).Hash -ne $Hash) { throw "Sai hoặc thiếu tệp $Name." }
           }
+          Tai-Va-Kiem 'v0.3.41' 'Veo_0.3.41_x64-setup.exe' 'e24a59737928a2f86765ae087a5f351341f4d848bcdf137c54a30fd93ca7c14e'
           Tai-Va-Kiem 'v0.3.42' 'Veo_0.3.42_x64-setup.exe' '2d215d681404e08ff14e27a88254dd4a356e6fdb20ac3f4525eb20c77827f809'
-          Tai-Va-Kiem 'v0.3.43' 'Veo_0.3.43_x64-setup.exe' 'a42aa7594003897538caac550fe7a02fc0955c3e764556a50e2e33777e3c6c41'
+          Tai-Va-Kiem 'v0.3.43' 'Veo_0.3.43_x64-setup.exe' 'c4e1b553ae1a01cb0e898a551c28a5f47f8f445d94d4f43fc9b34c72d1d6240c'
           Tai-Va-Kiem 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71'
           $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
           curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o $Model

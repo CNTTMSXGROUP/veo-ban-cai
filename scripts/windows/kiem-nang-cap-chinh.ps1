@@ -104,6 +104,11 @@ function Find-Veo {
 }
 
 $InstallArgs = if ($Custom) { @('/S',"/D=$Install") } else { @('/S') }
+# Máy người dùng đang có đi từ 0.3.41 qua 0.3.42. Bản 0.3.42 cài mới thiếu tệp của bộ vẽ chữ, ca đó ở kiem-cai-moi.ps1.
+$P = Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList $InstallArgs -PassThru
+if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài 0.3.41 quá thời gian.' }
+if ($P.ExitCode -ne 0 -or (Get-AppFileVersion) -notmatch '^0\.3\.41(\.0)?$') { throw 'Sai phiên bản 0.3.41.' }
+$InstallArgs += '/UPDATE'
 $P = Start-Process $Old -ArgumentList $InstallArgs -PassThru
 Write-Host "VEO_QA_INSTALLER_PID=$($P.Id)"
 if (!$P.WaitForExit(240000)) { $P.Kill($true); throw 'Cài 0.3.42 quá thời gian.' }
