@@ -1,4 +1,4 @@
-# Máy Windows chưa từng có Vèo: cài 0.3.42 (thiếu tệp bộ vẽ chữ), lên 0.3.43, rồi chép lời, sửa và xuất MP4.
+# Máy Windows chưa từng có Vèo: cài 0.3.43 (thiếu tệp bộ vẽ chữ), lên 0.3.44, rồi chép lời, sửa và xuất MP4.
 param([Parameter(Mandatory)][string]$Qa, [Parameter(Mandatory)][ValidateSet('thay','that')][string]$CheDo)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Chỉ dùng trên máy thử của GitHub Actions.' }
@@ -35,30 +35,30 @@ function Chup([string]$Ten, $App) {
     [System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
     ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Set-Content -Encoding utf8 (Join-Path $Proof "$Ten.txt")
 }
-Cai 'Veo_0.3.42_x64-setup.exe' @('/S')
-if ((Ban) -notmatch '^0\.3\.42') { throw 'Sai phiên bản 0.3.42.' }
-$Truoc = Mo-Dung; Write-Host "0.3.42 cài mới, phần dựng mở được: $Truoc"
+Cai 'Veo_0.3.43_x64-setup.exe' @('/S')
+if ((Ban) -notmatch '^0\.3\.43') { throw 'Sai phiên bản 0.3.43.' }
+$Truoc = Mo-Dung; Write-Host "0.3.43 cài mới, phần dựng mở được: $Truoc"
 $App = Start-Process $AppFile -WorkingDirectory $Install -PassThru
-Start-Sleep -Seconds 45; Chup '01-cai-moi-0342' $App
+Start-Sleep -Seconds 45; Chup '01-cai-moi-0343' $App
 $TuCapNhat = $null
 if ($CheDo -eq 'that') {
-  # Phần dựng của 0.3.42 hỏng thì app có tự tải và tự cài 0.3.43 khi người dùng tắt app không.
+  # Phần dựng của 0.3.43 hỏng thì app có tự tải và tự cài 0.3.44 khi người dùng tắt app không.
   Start-Sleep -Seconds 150; Chup '02-cho-ban-moi' $App
   $null = $App.CloseMainWindow(); if (!$App.WaitForExit(60000)) { Stop-Process -Id $App.Id }
-  foreach ($I in 1..60) { if ((Ban) -match '^0\.3\.43') { break }; Start-Sleep -Seconds 3 }
-  $TuCapNhat = (Ban) -match '^0\.3\.43'; Write-Host "0.3.42 cài mới tự lên 0.3.43 khi tắt app: $TuCapNhat"
+  foreach ($I in 1..60) { if ((Ban) -match '^0\.3\.44') { break }; Start-Sleep -Seconds 3 }
+  $TuCapNhat = (Ban) -match '^0\.3\.44'; Write-Host "0.3.43 cài mới tự lên 0.3.44 khi tắt app: $TuCapNhat"
   Start-Sleep -Seconds 15
 } else { $null = $App.CloseMainWindow(); if (!$App.WaitForExit(25000)) { Stop-Process -Id $App.Id } }
 Get-Process msx-phong-dung -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 4
-if (!$TuCapNhat) { Cai 'Veo_0.3.43_x64-setup.exe' @('/S') }
-if ((Ban) -notmatch '^0\.3\.43') { throw 'Chưa lên 0.3.43.' }
+if (!$TuCapNhat) { Cai 'Veo_0.3.44_x64-setup.exe' @('/S') }
+if ((Ban) -notmatch '^0\.3\.44') { throw 'Chưa lên 0.3.44.' }
 foreach ($F in 'package.json','icudtl.dat','skia.win32-x64-msvc.node') { if (!(Test-Path -LiteralPath (Join-Path $Canvas $F))) { throw "Bộ vẽ chữ thiếu $F." } }
-if (!(Mo-Dung)) { throw 'Phần dựng 0.3.43 chưa mở được.' }
+if (!(Mo-Dung)) { throw 'Phần dựng 0.3.44 chưa mở được.' }
 $App = Start-Process $AppFile -WorkingDirectory $Install -PassThru
-Start-Sleep -Seconds 40; Chup '03-len-0343' $App
+Start-Sleep -Seconds 40; Chup '03-len-0344' $App
 $null = $App.CloseMainWindow(); if (!$App.WaitForExit(25000)) { Stop-Process -Id $App.Id }
 Start-Sleep -Seconds 4
 & (Join-Path $Install 'node.exe') (Join-Path $PSScriptRoot 'kiem-kho-nang-cap.mjs') 'truoc' $Install $Qa
-if ($LASTEXITCODE -ne 0) { throw 'Bản 0.3.43 cài mới không chép lời, sửa hoặc xuất được.' }
-@{ banCaiMoi0342MoDuoc = $Truoc; tuCapNhat = $TuCapNhat; phanDung0343 = $true; xuatMp4 = $true } | ConvertTo-Json | Tee-Object (Join-Path $Proof 'ket-qua.json')
+if ($LASTEXITCODE -ne 0) { throw 'Bản 0.3.44 cài mới không chép lời, sửa hoặc xuất được.' }
+@{ banCaiMoi0343MoDuoc = $Truoc; tuCapNhat = $TuCapNhat; phanDung0344 = $true; xuatMp4 = $true } | ConvertTo-Json | Tee-Object (Join-Path $Proof 'ket-qua.json')

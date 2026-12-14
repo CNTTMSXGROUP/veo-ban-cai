@@ -1,4 +1,4 @@
-# So trình cài 0.3.43 đã phát hành (cu) với bản chờ tệp rảnh (moi). Ca "dung-san" tự dựng đúng cảnh lỗi, ca "lap" cài đè nhiều lần.
+# So trình cài 0.3.44 đã phát hành (cu) với bản chờ tệp rảnh (moi). Ca "dung-san" tự dựng đúng cảnh lỗi, ca "lap" cài đè nhiều lần.
 param([Parameter(Mandatory)][string]$Qa, [Parameter(Mandatory)][ValidateSet('dung-san','lap','thoat')][string]$Ca)
 $ErrorActionPreference = 'Stop'
 $Proof = Join-Path $Qa 'minh-chung'; New-Item -ItemType Directory -Path $Proof | Out-Null
@@ -33,7 +33,7 @@ public static class RM {
 '@
 
 $Dir = Join-Path $env:LOCALAPPDATA 'Vèo'; $Exe = Join-Path $Dir 'msx-phong-dung.exe'
-$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep-3_x64-setup.exe' }
+$Bo = @{ cu = 'KHONG-DUNG'; moi = 'Veo_0.3.44_x64-setup.exe' }
 $Co = @{ im = @('/S','/UPDATE'); nut = @('/P','/UPDATE','/R','/ARGS') }
 function Ban { if (Test-Path -LiteralPath $Exe) { (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion } else { 'khong-co' } }
 # Đợi tiến trình mất hẳn, ghi lại nếu nó nấn ná.
@@ -58,12 +58,12 @@ function Ve-Cu {
       $Ghi += "go-ma=$($P.ExitCode) giay=$([math]::Round($T.Elapsed.TotalSeconds,1)) con=$(Ban)"; Start-Sleep 2
       if (Test-Path -LiteralPath $Exe) { $Ghi += "sau-go=$(Ban) ai-giu=[$([RM]::Hoi($Exe, $false) -join ';')] tep=[$(Mo-Ghi)] veo=$((Get-Process msx-phong-dung -ErrorAction SilentlyContinue).Id -join ',')" }
     }
-    $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -PassThru -Wait
+    $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa 'Veo_0.3.43_x64-setup.exe') -ArgumentList '/S' -PassThru -Wait
     $Ghi += "cai-cu-ma=$($P.ExitCode) giay=$([math]::Round($T.Elapsed.TotalSeconds,1)) ban=$(Ban)"
-    if ((Ban) -eq '0.3.41') { break }
+    if ((Ban) -eq '0.3.43') { break }
     Write-Host "VE CU HONG lan=$I $($Ghi -join ' | ') ai-giu=[$([RM]::Hoi($Exe, $false) -join ';')]"
   }
-  if ((Ban) -ne '0.3.41') { throw "Không về được 0.3.41, đang là $(Ban)" }
+  if ((Ban) -ne '0.3.43') { throw "Không về được 0.3.43, đang là $(Ban)" }
   if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 5 }
 }
 function Cai($Loai, $Kieu, $Ten) {
@@ -88,50 +88,51 @@ function Giu($Tep, $Ms) {
   $T = [Diagnostics.Stopwatch]::StartNew(); while (!(Test-Path $Dau)) { if ($T.Elapsed.TotalSeconds -gt 20) { throw 'Không giữ được tệp.' }; Start-Sleep -Milliseconds 20 }
   [pscustomobject]@{ P = $P; Cuoi = $Cuoi }
 }
-$Het = (Get-Date).AddMinutes(20)
+$Het = (Get-Date).AddMinutes(8)
 if ($Ca -eq 'thoat') {
   # Như nút Cập nhật ngay: Vèo đang chạy gọi trình cài rồi tự tắt ngay. Lần lượt để Vèo mở 3 và 12 giây.
-  $N = 0
+  $N = 0; $Hong = 0
   while ((Get-Date) -lt $Het) {
-    foreach ($Cho in 3, 12) { foreach ($Loai in 'cu','moi') {
+    foreach ($Cho in 3, 12) { foreach ($Loai in @('moi')) {
       $N++; Ve-Cu; $V = Start-Process $Exe -PassThru; $null = $V.Handle; Start-Sleep $Cho
       $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa $Bo[$Loai]) -ArgumentList $Co['nut'] -PassThru; $null = $P.Handle
       Stop-Process -Id $V.Id -Force -ErrorAction SilentlyContinue; $Nan = Doi-Het $V "thoat-$N-$Loai" ''
       $Ok = $P.WaitForExit(75000); $Giay = [math]::Round($T.Elapsed.TotalSeconds, 1)
       if (!$Ok) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "thoat-$N-$Loai"; $P.Kill($true) }
-      Start-Sleep 2; $Mo = [bool](Get-Process msx-phong-dung -ErrorAction SilentlyContinue); $Dat = $Ok -and $P.ExitCode -eq 0 -and (Ban) -eq '0.3.43' -and $Mo
-      Write-Host "THOAT $N trinh=$Loai mo=$($Cho)s dat=$Dat ma=$(if ($Ok) { $P.ExitCode } else { 'dung-cho' }) giay=$Giay nan-na=$Nan ban=$(Ban) tu-mo=$Mo"
+      Start-Sleep 2; $Mo = [bool](Get-Process msx-phong-dung -ErrorAction SilentlyContinue); $Dat = $Ok -and $P.ExitCode -eq 0 -and (Ban) -eq '0.3.44' -and $Mo
+      if (!$Dat) { $Hong++ }; Write-Host "THOAT $N trinh=$Loai mo=$($Cho)s dat=$Dat ma=$(if ($Ok) { $P.ExitCode } else { 'dung-cho' }) giay=$Giay nan-na=$Nan ban=$(Ban) tu-mo=$Mo"
     } }
   }
-  Tat-Veo; Write-Host 'XONG BAI'; exit 0
+  Tat-Veo; Write-Host "XONG BAI hong=$Hong/$N"; exit [int]($Hong -gt 0)
 }
 if ($Ca -eq 'dung-san') {
+  $Hong = 0
   New-SmbShare -Name veoqa -Path $env:LOCALAPPDATA -FullAccess Everyone -LeasingMode None | Out-Null
   $Mang = '\\localhost\veoqa\Vèo\msx-phong-dung.exe'
   Ve-Cu
   foreach ($X in @(@('chuong-trinh',$Exe), @('windows',$Mang))) { $G = Giu $X[1] 2500; Write-Host "AI GIU $($X[0]): $([RM]::Hoi($Exe, $false) -join ' ; ')"; $G.P.WaitForExit(); Start-Sleep -Milliseconds 300; Write-Host "  sau khi tha: $([RM]::Hoi($Exe, $false) -join ' ; ')" }
-  foreach ($Kieu in 'nut','im') { foreach ($Loai in 'moi','cu') {
+  foreach ($Kieu in 'nut','im') { foreach ($Loai in @('moi')) {
     foreach ($C in @(@('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000))) {
       Ve-Cu; $G = $null; if ($C[1]) { $G = Giu $C[1] $C[2] }
       $R = Cai $Loai $Kieu "$Kieu-$Loai-$($C[0])"; $Song = '-'
       if ($G) { $null = $G.P.WaitForExit(25000); $Song = Test-Path $G.Cuoi }
-      Write-Host "CA $($C[0]) kieu=$Kieu trinh=$Loai ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer) ben-giu-con=$Song"
+      if ("$($R.Ma)" -ne "0" -or $R.Ban -ne "0.3.44") { $Hong++ }; Write-Host "CA $($C[0]) kieu=$Kieu trinh=$Loai ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer) ben-giu-con=$Song"
     }
     # Vèo đang mở thật: phải được đóng rồi cập nhật.
     Ve-Cu; $V = Start-Process $Exe -PassThru; Start-Sleep 10; $Truoc = !$V.HasExited
     if ($Kieu -eq 'nut' -and $Loai -eq 'moi') { Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile','-Command',"Start-Sleep 12; & '$PSScriptRoot\soi-treo.ps1' -Thu '$Proof' -Ten dang-cho" }
     $R = Cai $Loai $Kieu "$Kieu-$Loai-veo-dang-mo"
-    Write-Host "CA veo-dang-mo kieu=$Kieu trinh=$Loai dang-mo=$Truoc da-dong=$($V.HasExited) ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
+    if ("$($R.Ma)" -ne "0" -or $R.Ban -ne "0.3.44") { $Hong++ }; Write-Host "CA veo-dang-mo kieu=$Kieu trinh=$Loai dang-mo=$Truoc da-dong=$($V.HasExited) ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
   } }
 } else {
   $N = 0
   while ((Get-Date) -lt $Het) {
     foreach ($X in @(@('cu','im'), @('moi','im'), @('moi','nut'), @('cu','nut'))) {
       $N++; Ve-Cu; $R = Cai $X[0] $X[1] "lap-$N-$($X[0])-$($X[1])"
-      $Dat = $R.Ma -eq 0 -and $R.Ban -eq '0.3.43' -and $R.Explorer -and ($X[1] -eq 'im' -or $R.Mo)
+      $Dat = $R.Ma -eq 0 -and $R.Ban -eq '0.3.44' -and $R.Explorer -and ($X[1] -eq 'im' -or $R.Mo)
       Write-Host "LAP $N trinh=$($X[0]) kieu=$($X[1]) dat=$Dat ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
     }
   }
 }
 Tat-Veo
-Write-Host 'XONG BAI'
+Write-Host "XONG BAI hong=$Hong"; exit [int]($Hong -gt 0)
