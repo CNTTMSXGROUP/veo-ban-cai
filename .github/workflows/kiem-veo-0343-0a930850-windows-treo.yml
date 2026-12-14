@@ -9,7 +9,7 @@ jobs:
   windows:
     strategy:
       fail-fast: false
-      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [im-lang] }
+      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [ai-giu] }
     runs-on: windows-latest
     timeout-minutes: 22
     steps:
@@ -33,10 +33,11 @@ jobs:
           $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
           curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o $Model
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $Model).Hash -ne '4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f') { throw 'Sai model tiếng Anh.' }
-          foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs','soi-treo.ps1','kiem-treo-im-lang.ps1') {
+          foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs','soi-treo.ps1','kiem-treo-im-lang.ps1','ai-giu-tep.ps1') {
             Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/windows/$Name" -OutFile (Join-Path $Qa $Name)
           }
-          if ('${{ matrix.ca }}' -eq 'im-lang') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-treo-im-lang.ps1') -Qa $Qa; exit $LASTEXITCODE }
+          if ('${{ matrix.ca }}' -eq 'ai-giu') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'ai-giu-tep.ps1') -Qa $Qa; exit $LASTEXITCODE }
+          if ('${{ matrix.ca }}' -eq 'im-lang') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-treo-im-lang.ps1','ai-giu-tep.ps1') -Qa $Qa; exit $LASTEXITCODE }
           & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo that
           if ($LASTEXITCODE -ne 0) { throw 'Kiểm cài, xuất và phát MP4 thất bại.' }
       - if: always()
