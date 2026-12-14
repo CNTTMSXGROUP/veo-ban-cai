@@ -1,0 +1,98 @@
+# So trình cài 0.3.43 đã phát hành (cu) với bản chờ tệp rảnh (moi). Ca "dung-san" tự dựng đúng cảnh lỗi, ca "lap" cài đè nhiều lần.
+param([Parameter(Mandatory)][string]$Qa, [Parameter(Mandatory)][ValidateSet('dung-san','lap')][string]$Ca)
+$ErrorActionPreference = 'Stop'
+$Proof = Join-Path $Qa 'minh-chung'; New-Item -ItemType Directory -Path $Proof | Out-Null
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class RM {
+  [StructLayout(LayoutKind.Sequential)] struct UP { public int Pid; public System.Runtime.InteropServices.ComTypes.FILETIME T; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct PI { public UP P;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string App;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string Svc;
+    public int Type; public uint Status; public uint Session; [MarshalAs(UnmanagedType.Bool)] public bool Restart; }
+  [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmStartSession(out uint h, int f, StringBuilder k);
+  [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmRegisterResources(uint h, uint n, string[] f, uint a, IntPtr p, uint s, IntPtr v);
+  [DllImport("rstrtmgr.dll")] static extern int RmGetList(uint h, out uint need, ref uint n, [In, Out] PI[] p, ref uint why);
+  [DllImport("rstrtmgr.dll")] static extern int RmShutdown(uint h, uint f, IntPtr cb);
+  [DllImport("rstrtmgr.dll")] static extern int RmEndSession(uint h);
+  // Trả về danh sách chương trình; dong=true thì thử đóng như trình cài.
+  public static string[] Hoi(string tep, bool dong) {
+    var r = new List<string>(); uint h; int e = RmStartSession(out h, 0, new StringBuilder(64)); if (e != 0) return new[] { "LOI mo phien " + e };
+    try {
+      e = RmRegisterResources(h, 1, new[] { tep }, 0, IntPtr.Zero, 0, IntPtr.Zero); if (e != 0) return new[] { "LOI dang ky " + e };
+      uint need = 0, n = 0, why = 0; e = RmGetList(h, out need, ref n, null, ref why);
+      if (e == 0) return r.ToArray(); if (e != 234) return new[] { "LOI danh sach " + e };
+      n = need + 4; var p = new PI[n]; e = RmGetList(h, out need, ref n, p, ref why);
+      if (e != 0) r.Add("LOI danh sach lan hai " + e);
+      for (int i = 0; i < n && e == 0; i++) r.Add("pid=" + p[i].P.Pid + " ten=" + p[i].App + " dichvu=" + p[i].Svc + " loai=" + p[i].Type + " phien=" + p[i].Session + " lydo=" + why);
+      if (dong) r.Add("DONG ma=" + RmShutdown(h, 1, IntPtr.Zero));
+      return r.ToArray();
+    } finally { RmEndSession(h); }
+  }
+}
+'@
+
+$Dir = Join-Path $env:LOCALAPPDATA 'Vèo'; $Exe = Join-Path $Dir 'msx-phong-dung.exe'
+$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep_x64-setup.exe' }
+$Co = @{ im = @('/S','/UPDATE'); nut = @('/P','/UPDATE','/R','/ARGS') }
+function Ban { if (Test-Path -LiteralPath $Exe) { (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion } else { 'khong-co' } }
+function Tat-Veo { Get-Process msx-phong-dung -ErrorAction SilentlyContinue | ForEach-Object { cmd /c "taskkill /PID $($_.Id) /T /F" | Out-Null } }
+function Ve-Cu {
+  Tat-Veo; Start-Sleep 1
+  if (Test-Path -LiteralPath (Join-Path $Dir 'uninstall.exe')) { Start-Process (Join-Path $Dir 'uninstall.exe') -ArgumentList '/S' -Wait; Start-Sleep 2 }
+  Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -Wait
+  if ((Ban) -ne '0.3.41') { throw "Không về được 0.3.41, đang là $(Ban)" }
+  if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 5 }
+}
+function Cai($Loai, $Kieu, $Ten) {
+  $Ex = (Get-Process explorer -ErrorAction SilentlyContinue).Id -join ','
+  $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa $Bo[$Loai]) -ArgumentList $Co[$Kieu] -PassThru; $null = $P.Handle
+  $Ok = $P.WaitForExit(45000); $Giay = [math]::Round($T.Elapsed.TotalSeconds, 1)
+  if (!$Ok) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten $Ten; $P.Kill($true); Start-Sleep 1 }
+  $Ma = if ($Ok) { $P.ExitCode } else { 'dung-cho' }
+  if ($Kieu -eq 'nut' -and $Ok) { Start-Sleep 2 }
+  $Ex2 = (Get-Process explorer -ErrorAction SilentlyContinue).Id -join ','
+  [pscustomobject]@{ Ma = $Ma; Giay = $Giay; Ban = Ban; Mo = [bool](Get-Process msx-phong-dung -ErrorAction SilentlyContinue); Explorer = ($Ex -eq $Ex2) }
+}
+# Tiến trình riêng mở tệp rồi giữ một lúc. Đường dẫn mạng nội bộ thì Windows (System) là bên giữ.
+Set-Content -Encoding utf8 (Join-Path $Qa 'giu.ps1') @'
+param($Tep, $Ms, $Dau, $Cuoi)
+$F = [IO.File]::Open($Tep, 'Open', 'Read', 'Read'); Set-Content $Dau 1
+Start-Sleep -Milliseconds $Ms; $F.Close(); Set-Content $Cuoi 1
+'@
+function Giu($Tep, $Ms) {
+  $Dau = Join-Path $Qa "dau-$(New-Guid)"; $Cuoi = Join-Path $Qa "cuoi-$(New-Guid)"
+  $P = Start-Process pwsh -ArgumentList '-NoProfile','-File',(Join-Path $Qa 'giu.ps1'),"`"$Tep`"",$Ms,$Dau,$Cuoi -WindowStyle Hidden -PassThru
+  $T = [Diagnostics.Stopwatch]::StartNew(); while (!(Test-Path $Dau)) { if ($T.Elapsed.TotalSeconds -gt 20) { throw 'Không giữ được tệp.' }; Start-Sleep -Milliseconds 20 }
+  [pscustomobject]@{ P = $P; Cuoi = $Cuoi }
+}
+$Het = (Get-Date).AddMinutes(14)
+if ($Ca -eq 'dung-san') {
+  New-SmbShare -Name veoqa -Path $env:LOCALAPPDATA -FullAccess Everyone -LeasingMode None | Out-Null
+  $Mang = '\\localhost\veoqa\Vèo\msx-phong-dung.exe'
+  Ve-Cu
+  foreach ($X in @(@('chuong-trinh',$Exe), @('windows',$Mang))) { $G = Giu $X[1] 2500; Write-Host "AI GIU $($X[0]): $([RM]::Hoi($Exe, $false) -join ' ; ')"; $G.P.WaitForExit(); Start-Sleep -Milliseconds 300; Write-Host "  sau khi tha: $([RM]::Hoi($Exe, $false) -join ' ; ')" }
+  foreach ($Kieu in 'im','nut') { foreach ($Loai in 'cu','moi') {
+    foreach ($C in @(@('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000))) {
+      Ve-Cu; $G = $null; if ($C[1]) { $G = Giu $C[1] $C[2] }
+      $R = Cai $Loai $Kieu "$Kieu-$Loai-$($C[0])"; $Song = '-'
+      if ($G) { $null = $G.P.WaitForExit(25000); $Song = Test-Path $G.Cuoi }
+      Write-Host "CA $($C[0]) kieu=$Kieu trinh=$Loai ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer) ben-giu-con=$Song"
+    }
+    # Vèo đang mở thật: phải được đóng rồi cập nhật.
+    Ve-Cu; $V = Start-Process $Exe -PassThru; Start-Sleep 10; $Truoc = !$V.HasExited
+    $R = Cai $Loai $Kieu "$Kieu-$Loai-veo-dang-mo"
+    Write-Host "CA veo-dang-mo kieu=$Kieu trinh=$Loai dang-mo=$Truoc da-dong=$($V.HasExited) ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
+  } }
+} else {
+  $N = 0
+  while ((Get-Date) -lt $Het) {
+    foreach ($X in @(@('cu','im'), @('moi','im'), @('moi','nut'), @('cu','nut'))) {
+      $N++; Ve-Cu; $R = Cai $X[0] $X[1] "lap-$N-$($X[0])-$($X[1])"
+      $Dat = $R.Ma -eq 0 -and $R.Ban -eq '0.3.43' -and $R.Explorer -and ($X[1] -eq 'im' -or $R.Mo)
+      Write-Host "LAP $N trinh=$($X[0]) kieu=$($X[1]) dat=$Dat ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
+    }
+  }
+}
+Tat-Veo
+Write-Host 'XONG BAI'
