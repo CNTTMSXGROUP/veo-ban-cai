@@ -9,7 +9,7 @@ jobs:
   windows:
     strategy:
       fail-fast: false
-      matrix: { luot: [1, 2, 3, 4], ca: [that, im-lang] }
+      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [im-lang] }
     runs-on: windows-latest
     timeout-minutes: 22
     steps:
