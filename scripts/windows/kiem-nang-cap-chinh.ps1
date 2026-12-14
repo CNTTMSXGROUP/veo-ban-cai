@@ -199,8 +199,17 @@ try {
     $null = Wait-Moc { Save-Ui $App '02-goi-da-san-sang' } 12 'Không chụp được nút cập nhật.'
     if ($Custom) { Press-Ui $App '%{F4}' } else {
       # Bản 0.3.43: nút trên thanh công cụ chỉ mở hộp "có gì mới", cài bằng nút trong hộp.
-      Focus-Ui $App; Click-Ui $Button
-      Click-Ui (Wait-Moc { $N = Find-Ui $App 'Cập nhật ngay'; if ($N -and $N.Current.IsEnabled) { $N } } 20 'Không thấy nút Cập nhật ngay.')
+      # Hộp "Có gì mới" của bản đang chạy có thể hiện đúng lúc bấm và che nút: đóng hộp rồi bấm lại.
+      Focus-Ui $App
+      $Ngay = Wait-Moc {
+        $N = Find-Ui $App 'Cập nhật ngay'
+        if ($N -and $N.Current.IsEnabled) { return $N }
+        $Dong = Find-Ui $App 'Dùng ngay'
+        if ($Dong) { Write-Host 'Đóng hộp Có gì mới.'; Click-Ui $Dong; Start-Sleep -Milliseconds 700 }
+        $Nut = Find-Ui $App 'Cập nhật bản 0.3.44'
+        if ($Nut -and $Nut.Current.IsEnabled) { Click-Ui $Nut; Start-Sleep -Milliseconds 900 }
+      } 30 'Không thấy nút Cập nhật ngay.'
+      Click-Ui $Ngay
     }
     if (!$App.WaitForExit(120000)) { throw 'Vèo 0.3.43 còn chạy sau lệnh cài.' }
     foreach ($I in 1..3) { Start-Sleep -Seconds 3; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "02c-dang-cai-$I" }
