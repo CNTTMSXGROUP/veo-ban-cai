@@ -54,22 +54,23 @@ function Canh($Nhan, $Giay) {
 # Tự kiểm: chính tiến trình này phải bị nhận ra là đang giữ tệp chạy của nó.
 $Toi = (Get-Process -Id $PID).Path; $Tu = [RM]::Hoi($Toi, $false); Write-Host "TU KIEM $($Tu -join ' ; ')"
 if (!($Tu -match "pid=$PID ")) { throw 'Phép hỏi không nhận ra chính nó.' }
-$Het = (Get-Date).AddMinutes(13); $N = 0; $Bo = 0
+$Het = (Get-Date).AddMinutes(13); $N = 0; $Gap = 0; $Hong = 0
 while ((Get-Date) -lt $Het) {
-  $N++
-  Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -Wait
-  $Truoc = Ban
-  if ($N % 3 -eq 0) { Canh "LAN=$N sau-cai-moi" 8 }
-  else {
-    $T = Get-Date; $P = Start-Process (Join-Path $Qa 'Veo_0.3.42_x64-setup.exe') -ArgumentList '/S','/UPDATE' -PassThru
-    $Ok = $P.WaitForExit(60000); $Giay = [math]::Round(((Get-Date) - $T).TotalSeconds, 1); $Sau = Ban
-    Write-Host "LAN $N truoc=$Truoc sau=$Sau xong=$Ok ma=$($P.ExitCode) giay=$Giay"
-    if ($Sau -ne '0.3.42') {
-      $Bo++; Write-Host "BO CUOC $N thu dong: $([RM]::Hoi($Exe, ($N % 2 -eq 0)) -join ' ; ')"; Canh "LAN=$N sau-bo-cuoc" 30
-    }
-    if (!$Ok) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "treo-$N"; $P.Kill($true) }
+  $N++; Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -Wait
+  $Ex = (Get-Process explorer -ErrorAction SilentlyContinue).Id -join ','
+  $T = [Diagnostics.Stopwatch]::StartNew(); $Da = $false
+  while ($T.Elapsed.TotalSeconds -lt 3 -and !$Da) {
+    # Hỏi rồi đóng ngay trong cùng một phiên, đúng thứ tự trình cài làm.
+    $X = [RM]::Hoi($Exe, $true)
+    if ($X) {
+      $Da = $true; $Gap++; $Luc = [math]::Round($T.Elapsed.TotalSeconds, 2); if ("$X" -notmatch 'DONG ma=0') { $Hong++ }
+      $T2 = [Diagnostics.Stopwatch]::StartNew(); $Trong = $null; $SoBan = 0
+      while ($T2.Elapsed.TotalSeconds -lt 15) { if ([RM]::Hoi($Exe, $false)) { $SoBan++; $Trong = $null } elseif ($null -eq $Trong) { $Trong = [math]::Round($T2.Elapsed.TotalSeconds, 2) }; Start-Sleep -Milliseconds 40 }
+      $Ex2 = (Get-Process explorer -ErrorAction SilentlyContinue).Id -join ','
+      Write-Host "GAP LAN=$N luc=$Luc $($X -join ' ; ') | con-ban=$SoBan trong-tu=$Trong explorer=$Ex>$Ex2"
+    } else { Start-Sleep -Milliseconds 20 }
   }
   Start-Process (Join-Path $env:LOCALAPPDATA 'Vèo\uninstall.exe') -ArgumentList '/S' -Wait; Start-Sleep 2
 }
-Write-Host "TONG $N lan, bo cuoc $Bo"
+Write-Host "TONG $N lan, gap $Gap, dong hong $Hong"
 Stop-Transcript | Out-Null
