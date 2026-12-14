@@ -201,15 +201,17 @@ try {
       # Bản 0.3.43: nút trên thanh công cụ chỉ mở hộp "có gì mới", cài bằng nút trong hộp.
       # Hộp "Có gì mới" của bản đang chạy có thể hiện đúng lúc bấm và che nút: đóng hộp rồi bấm lại.
       Focus-Ui $App
+      # Cây điều khiển báo trễ vài giây; nút Dùng ngay và Cập nhật ngay cùng một chỗ, nên cú đóng hộp có thể đã bấm cài.
       $Ngay = Wait-Moc {
+        if ($App.HasExited) { return 'đã bấm' }
         $N = Find-Ui $App 'Cập nhật ngay'
         if ($N -and $N.Current.IsEnabled) { return $N }
         $Dong = Find-Ui $App 'Dùng ngay'
-        if ($Dong) { Write-Host 'Đóng hộp Có gì mới.'; Click-Ui $Dong; Start-Sleep -Milliseconds 700 }
+        if ($Dong) { Write-Host 'Đóng hộp Có gì mới.'; Click-Ui $Dong; Start-Sleep -Milliseconds 1500; return }
         $Nut = Find-Ui $App 'Cập nhật bản 0.3.44'
-        if ($Nut -and $Nut.Current.IsEnabled) { Click-Ui $Nut; Start-Sleep -Milliseconds 900 }
-      } 30 'Không thấy nút Cập nhật ngay.'
-      Click-Ui $Ngay
+        if ($Nut -and $Nut.Current.IsEnabled) { Click-Ui $Nut; Start-Sleep -Milliseconds 2500 }
+      } 45 'Không thấy nút Cập nhật ngay.'
+      if ($Ngay -isnot [string]) { Click-Ui $Ngay }
     }
     if (!$App.WaitForExit(120000)) { throw 'Vèo 0.3.43 còn chạy sau lệnh cài.' }
     foreach ($I in 1..3) { Start-Sleep -Seconds 3; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "02c-dang-cai-$I" }
@@ -263,7 +265,7 @@ try {
   } 20 'Chưa đóng được hộp Có gì mới.'
   $null = Wait-Moc { Save-Ui $App '03-kho-cu-sau-cap-nhat' } 12 'Không chụp được dự án cũ sau cập nhật.'
   Click-Ui (Wait-Moc { Find-Ui $App 'Tài khoản' } 10 'Chưa có nút tài khoản')
-  Click-Ui (Wait-Moc { Find-Ui $App 'Gói & tín dụng' } 10 'Chưa có mục Gói & tín dụng')
+  Click-Ui (Wait-Moc { Find-Ui $App 'Gói & tín dụng' } 30 'Chưa có mục Gói & tín dụng')
   $Year = Wait-Moc { Find-Ui $App 'Theo năm · Giảm 20%' } 12 'Chưa hiện giá năm'
   Start-Sleep -Milliseconds 600
   $null = Save-Ui $App 'goi-thang-0344'
