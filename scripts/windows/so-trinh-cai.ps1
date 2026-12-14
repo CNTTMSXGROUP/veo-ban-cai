@@ -1,5 +1,5 @@
 # So trình cài 0.3.43 đã phát hành (cu) với bản chờ tệp rảnh (moi). Ca "dung-san" tự dựng đúng cảnh lỗi, ca "lap" cài đè nhiều lần.
-param([Parameter(Mandatory)][string]$Qa, [Parameter(Mandatory)][ValidateSet('dung-san','lap')][string]$Ca)
+param([Parameter(Mandatory)][string]$Qa, [Parameter(Mandatory)][ValidateSet('dung-san','lap','thoat')][string]$Ca)
 $ErrorActionPreference = 'Stop'
 $Proof = Join-Path $Qa 'minh-chung'; New-Item -ItemType Directory -Path $Proof | Out-Null
 Add-Type -TypeDefinition @'
@@ -33,10 +33,20 @@ public static class RM {
 '@
 
 $Dir = Join-Path $env:LOCALAPPDATA 'Vèo'; $Exe = Join-Path $Dir 'msx-phong-dung.exe'
-$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep_x64-setup.exe' }
+$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep-2_x64-setup.exe' }
 $Co = @{ im = @('/S','/UPDATE'); nut = @('/P','/UPDATE','/R','/ARGS') }
 function Ban { if (Test-Path -LiteralPath $Exe) { (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion } else { 'khong-co' } }
-function Tat-Veo { Get-Process msx-phong-dung -ErrorAction SilentlyContinue | ForEach-Object { cmd /c "taskkill /PID $($_.Id) /T /F" | Out-Null } }
+# Đợi tiến trình mất hẳn, ghi lại nếu nó nấn ná.
+function Doi-Het($V, $Nhan, $Ghi) {
+  $T = [Diagnostics.Stopwatch]::StartNew(); $Soi = ''
+  while ($T.Elapsed.TotalSeconds -lt 60) {
+    $X = Get-Process -Id $V.Id -ErrorAction SilentlyContinue; if (!$X) { break }
+    if (!$Soi -and $T.Elapsed.TotalSeconds -gt 2) { $Soi = "luong=$($X.Threads.Count) tay-nam=$($X.HandleCount) da-thoat=$($X.HasExited) con=[$((Get-CimInstance Win32_Process -Filter "ParentProcessId=$($V.Id)").Name -join ',')]" }
+    Start-Sleep -Milliseconds 50
+  }
+  $G = [math]::Round($T.Elapsed.TotalSeconds, 2); if ($G -gt 1.5) { Write-Host "NAN NA $Nhan giay=$G $Soi | $Ghi" }; $G
+}
+function Tat-Veo { Get-Process msx-phong-dung -ErrorAction SilentlyContinue | ForEach-Object { $R = cmd /c "taskkill /PID $($_.Id) /T /F 2>&1"; $null = Doi-Het $_ 'taskkill' ($R -join ' / ') } }
 function Mo-Ghi { try { $F = [IO.File]::Open($Exe, 'Open', 'ReadWrite', 'ReadWrite,Delete'); $F.Close(); 'ghi-duoc' } catch { $_.Exception.InnerException.Message } }
 function Ve-Cu {
   for ($I = 1; $I -le 4; $I++) {
@@ -79,6 +89,22 @@ function Giu($Tep, $Ms) {
   [pscustomobject]@{ P = $P; Cuoi = $Cuoi }
 }
 $Het = (Get-Date).AddMinutes(20)
+if ($Ca -eq 'thoat') {
+  # Như nút Cập nhật ngay: Vèo đang chạy gọi trình cài rồi tự tắt ngay. Lần lượt để Vèo mở 3 và 12 giây.
+  $N = 0
+  while ((Get-Date) -lt $Het) {
+    foreach ($Cho in 3, 12) { foreach ($Loai in 'cu','moi') {
+      $N++; Ve-Cu; $V = Start-Process $Exe -PassThru; $null = $V.Handle; Start-Sleep $Cho
+      $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa $Bo[$Loai]) -ArgumentList $Co['nut'] -PassThru; $null = $P.Handle
+      Stop-Process -Id $V.Id -Force -ErrorAction SilentlyContinue; $Nan = Doi-Het $V "thoat-$N-$Loai" ''
+      $Ok = $P.WaitForExit(75000); $Giay = [math]::Round($T.Elapsed.TotalSeconds, 1)
+      if (!$Ok) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "thoat-$N-$Loai"; $P.Kill($true) }
+      Start-Sleep 2; $Mo = [bool](Get-Process msx-phong-dung -ErrorAction SilentlyContinue); $Dat = $Ok -and $P.ExitCode -eq 0 -and (Ban) -eq '0.3.43' -and $Mo
+      Write-Host "THOAT $N trinh=$Loai mo=$($Cho)s dat=$Dat ma=$(if ($Ok) { $P.ExitCode } else { 'dung-cho' }) giay=$Giay nan-na=$Nan ban=$(Ban) tu-mo=$Mo"
+    } }
+  }
+  Tat-Veo; Write-Host 'XONG BAI'; exit 0
+}
 if ($Ca -eq 'dung-san') {
   New-SmbShare -Name veoqa -Path $env:LOCALAPPDATA -FullAccess Everyone -LeasingMode None | Out-Null
   $Mang = '\\localhost\veoqa\Vèo\msx-phong-dung.exe'

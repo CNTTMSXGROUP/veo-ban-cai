@@ -9,7 +9,7 @@ jobs:
   windows:
     strategy:
       fail-fast: false
-      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [lap], include: [{ luot: 1, ca: dung-san }, { luot: 2, ca: dung-san }] }
+      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [thoat], include: [{ luot: 1, ca: dung-san }, { luot: 2, ca: dung-san }] }
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -29,7 +29,7 @@ jobs:
           Tai-Va-Kiem 'v0.3.41' 'Veo_0.3.41_x64-setup.exe' 'e24a59737928a2f86765ae087a5f351341f4d848bcdf137c54a30fd93ca7c14e'
           Tai-Va-Kiem 'v0.3.42' 'Veo_0.3.42_x64-setup.exe' '2d215d681404e08ff14e27a88254dd4a356e6fdb20ac3f4525eb20c77827f809'
           Tai-Va-Kiem 'v0.3.43' 'Veo_0.3.43_x64-setup.exe' 'c4e1b553ae1a01cb0e898a551c28a5f47f8f445d94d4f43fc9b34c72d1d6240c'
-          Tai-Va-Kiem 'veo-test-cho-tep-20261214' 'Veo_0.3.43-cho-tep_x64-setup.exe' 'e05bd927dcd7898bf6cfafda3e050218dc4ed823ca048d3a0a9821cbaf682f33'
+          Tai-Va-Kiem 'veo-test-cho-tep-20261214' 'Veo_0.3.43-cho-tep-2_x64-setup.exe' '651609674c1a7f98599fd17f7d25136bdc34cd68f3cdad8dcc4403a2806e03eb'
           Tai-Va-Kiem 'veo-qa-windows-20261126-7bc6cdf' 'qa-upgrade-voice.mp4' '4c99742130fb5cecd2f8f5ad7c8c3f718b11ea668b4e93ff9b2ac971606cff71'
           $Model = Join-Path $Qa 'ggml-base.en-q5_1.bin'
           curl.exe -L --max-time 180 --retry 2 --fail --silent --show-error 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en-q5_1.bin?download=true' -o $Model
@@ -37,7 +37,7 @@ jobs:
           foreach ($Name in 'kiem-kho-nang-cap.mjs','kiem-nang-cap-chinh.ps1','kiem-chuyen-kho.py','sau-khi-ghi.mjs','soi-treo.ps1','kiem-treo-im-lang.ps1','ai-giu-tep.ps1','so-trinh-cai.ps1') {
             Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/windows/$Name" -OutFile (Join-Path $Qa $Name)
           }
-          if ('${{ matrix.ca }}' -in 'lap','dung-san') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'so-trinh-cai.ps1') -Qa $Qa -Ca '${{ matrix.ca }}'; exit $LASTEXITCODE }
+          if ('${{ matrix.ca }}' -in 'lap','dung-san','thoat') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'so-trinh-cai.ps1') -Qa $Qa -Ca '${{ matrix.ca }}'; exit $LASTEXITCODE }
           if ('${{ matrix.ca }}' -eq 'ai-giu') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'ai-giu-tep.ps1') -Qa $Qa; exit $LASTEXITCODE }
           if ('${{ matrix.ca }}' -eq 'im-lang') { & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-treo-im-lang.ps1') -Qa $Qa; exit $LASTEXITCODE }
           & pwsh -NoProfile -STA -File (Join-Path $Qa 'kiem-nang-cap-chinh.ps1') -Qa $Qa -Ca mac-dinh -CheDo that
@@ -63,3 +63,5 @@ jobs:
 # So trình cài cũ và mới.
 
 # Chạy lại, ghi rõ bước gỡ và cài bản cũ.
+
+# Vèo tự tắt ngay khi trình cài chạy.
