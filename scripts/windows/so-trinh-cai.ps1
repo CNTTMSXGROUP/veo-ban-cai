@@ -37,10 +37,22 @@ $Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep_x64-setup.ex
 $Co = @{ im = @('/S','/UPDATE'); nut = @('/P','/UPDATE','/R','/ARGS') }
 function Ban { if (Test-Path -LiteralPath $Exe) { (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion } else { 'khong-co' } }
 function Tat-Veo { Get-Process msx-phong-dung -ErrorAction SilentlyContinue | ForEach-Object { cmd /c "taskkill /PID $($_.Id) /T /F" | Out-Null } }
+function Mo-Ghi { try { $F = [IO.File]::Open($Exe, 'Open', 'ReadWrite', 'ReadWrite,Delete'); $F.Close(); 'ghi-duoc' } catch { $_.Exception.InnerException.Message } }
 function Ve-Cu {
-  Tat-Veo; Start-Sleep 1
-  if (Test-Path -LiteralPath (Join-Path $Dir 'uninstall.exe')) { Start-Process (Join-Path $Dir 'uninstall.exe') -ArgumentList '/S' -Wait; Start-Sleep 2 }
-  Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -Wait
+  for ($I = 1; $I -le 4; $I++) {
+    Tat-Veo; Start-Sleep 1
+    $Ghi = @("truoc=$(Ban)"); $Go = Join-Path $Dir 'uninstall.exe'
+    if (Test-Path -LiteralPath $Go) {
+      $Ghi += "ai-giu=[$([RM]::Hoi($Exe, $false) -join ';')] tep=[$(Mo-Ghi)]"
+      $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process $Go -ArgumentList '/S' -PassThru -Wait
+      $Ghi += "go-ma=$($P.ExitCode) giay=$([math]::Round($T.Elapsed.TotalSeconds,1)) con=$(Ban)"; Start-Sleep 2
+      if (Test-Path -LiteralPath $Exe) { $Ghi += "sau-go=$(Ban) ai-giu=[$([RM]::Hoi($Exe, $false) -join ';')] tep=[$(Mo-Ghi)] veo=$((Get-Process msx-phong-dung -ErrorAction SilentlyContinue).Id -join ',')" }
+    }
+    $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa 'Veo_0.3.41_x64-setup.exe') -ArgumentList '/S' -PassThru -Wait
+    $Ghi += "cai-cu-ma=$($P.ExitCode) giay=$([math]::Round($T.Elapsed.TotalSeconds,1)) ban=$(Ban)"
+    if ((Ban) -eq '0.3.41') { break }
+    Write-Host "VE CU HONG lan=$I $($Ghi -join ' | ') ai-giu=[$([RM]::Hoi($Exe, $false) -join ';')]"
+  }
   if ((Ban) -ne '0.3.41') { throw "Không về được 0.3.41, đang là $(Ban)" }
   if (!(Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 5 }
 }
@@ -66,13 +78,13 @@ function Giu($Tep, $Ms) {
   $T = [Diagnostics.Stopwatch]::StartNew(); while (!(Test-Path $Dau)) { if ($T.Elapsed.TotalSeconds -gt 20) { throw 'Không giữ được tệp.' }; Start-Sleep -Milliseconds 20 }
   [pscustomobject]@{ P = $P; Cuoi = $Cuoi }
 }
-$Het = (Get-Date).AddMinutes(14)
+$Het = (Get-Date).AddMinutes(20)
 if ($Ca -eq 'dung-san') {
   New-SmbShare -Name veoqa -Path $env:LOCALAPPDATA -FullAccess Everyone -LeasingMode None | Out-Null
   $Mang = '\\localhost\veoqa\Vèo\msx-phong-dung.exe'
   Ve-Cu
   foreach ($X in @(@('chuong-trinh',$Exe), @('windows',$Mang))) { $G = Giu $X[1] 2500; Write-Host "AI GIU $($X[0]): $([RM]::Hoi($Exe, $false) -join ' ; ')"; $G.P.WaitForExit(); Start-Sleep -Milliseconds 300; Write-Host "  sau khi tha: $([RM]::Hoi($Exe, $false) -join ' ; ')" }
-  foreach ($Kieu in 'im','nut') { foreach ($Loai in 'cu','moi') {
+  foreach ($Kieu in 'nut','im') { foreach ($Loai in 'moi','cu') {
     foreach ($C in @(@('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000))) {
       Ve-Cu; $G = $null; if ($C[1]) { $G = Giu $C[1] $C[2] }
       $R = Cai $Loai $Kieu "$Kieu-$Loai-$($C[0])"; $Song = '-'

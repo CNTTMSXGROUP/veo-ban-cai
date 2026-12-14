@@ -9,7 +9,7 @@ jobs:
   windows:
     strategy:
       fail-fast: false
-      matrix: { luot: [1, 2, 3, 4], ca: [lap], include: [{ luot: 1, ca: dung-san }, { luot: 2, ca: dung-san }] }
+      matrix: { luot: [1, 2, 3, 4, 5, 6], ca: [lap], include: [{ luot: 1, ca: dung-san }, { luot: 2, ca: dung-san }] }
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -61,3 +61,5 @@ jobs:
 # Thử lệnh đóng đúng lúc tệp đang bận.
 
 # So trình cài cũ và mới.
+
+# Chạy lại, ghi rõ bước gỡ và cài bản cũ.
