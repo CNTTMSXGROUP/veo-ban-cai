@@ -85,9 +85,20 @@ param($Tep, $Ms, $Dau, $Cuoi)
 $F = [IO.File]::Open($Tep, 'Open', 'Read', 'Read'); Set-Content $Dau 1
 Start-Sleep -Milliseconds $Ms; $F.Close(); Set-Content $Cuoi 1
 '@
+# Phần dựng của Vèo (node.exe đi kèm, đã nạp bộ vẽ chữ) còn chạy sau khi cửa sổ chính đã tắt.
+Set-Content -Encoding utf8 (Join-Path $Qa 'phan-dung.cjs') @'
+const [, , skia, ms, dau, cuoi] = process.argv, fs = require('fs');
+process.dlopen({ exports: {} }, skia); fs.writeFileSync(dau, '1');
+setTimeout(() => fs.writeFileSync(cuoi, '1'), +ms);
+'@
 function Giu($Tep, $Ms) {
   $Dau = Join-Path $Qa "dau-$(New-Guid)"; $Cuoi = Join-Path $Qa "cuoi-$(New-Guid)"
-  $P = Start-Process pwsh -ArgumentList '-NoProfile','-File',(Join-Path $Qa 'giu.ps1'),"`"$Tep`"",$Ms,$Dau,$Cuoi -WindowStyle Hidden -PassThru
+  if ($Tep -eq 'phan-dung') {
+    $Skia = Join-Path $Dir 'worker\node_modules\@napi-rs\canvas-win32-x64-msvc\skia.win32-x64-msvc.node'
+    $P = Start-Process (Join-Path $Dir 'node.exe') -ArgumentList "`"$(Join-Path $Qa 'phan-dung.cjs')`"","`"$Skia`"",$Ms,$Dau,$Cuoi -WindowStyle Hidden -PassThru
+  } else {
+    $P = Start-Process pwsh -ArgumentList '-NoProfile','-File',(Join-Path $Qa 'giu.ps1'),"`"$Tep`"",$Ms,$Dau,$Cuoi -WindowStyle Hidden -PassThru
+  }
   $T = [Diagnostics.Stopwatch]::StartNew(); while (!(Test-Path $Dau)) { if ($T.Elapsed.TotalSeconds -gt 20) { throw 'Không giữ được tệp.' }; Start-Sleep -Milliseconds 20 }
   [pscustomobject]@{ P = $P; Cuoi = $Cuoi }
 }
@@ -114,8 +125,8 @@ if ($Ca -eq 'dung-san') {
   Ve-Cu
   foreach ($X in @(@('chuong-trinh',$Exe), @('windows',$Mang))) { $G = Giu $X[1] 2500; Write-Host "AI GIU $($X[0]): $([RM]::Hoi($Exe, $false) -join ' ; ')"; $G.P.WaitForExit(); Start-Sleep -Milliseconds 300; Write-Host "  sau khi tha: $([RM]::Hoi($Exe, $false) -join ' ; ')" }
   foreach ($Loai in @('moi')) {
-    $Canh = @('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000)
-    foreach ($I in $(if ($Nhom -eq 1) { 0..2 } else { 3 })) {
+    $Canh = @('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000), @('phan-dung-tat-cham','phan-dung',8000)
+    foreach ($I in $(if ($Nhom -eq 1) { 0,1,2,4 } else { 3 })) {
       $C = $Canh[$I]
       Ve-Cu; $G = $null; if ($C[1]) { $G = Giu $C[1] $C[2] }
       $R = Cai $Loai $Kieu "$Kieu-$Loai-$($C[0])"; $Song = '-'

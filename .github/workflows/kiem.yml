@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs: { ca: "${{ steps.x.outputs.ca }}" }
     steps:
-      # Trước khi công bố: 32 lần Vèo tự tắt chia 8 máy, 10 cảnh tệp đang bị giữ chia 4 máy, mỗi cảnh hai lượt.
+      # Trước khi công bố: 32 lần Vèo tự tắt chia 8 máy, 12 cảnh tệp đang bị giữ chia 4 máy, mỗi cảnh hai lượt.
       # Sau khi công bố: bấm Cập nhật ngay trên 6 máy và máy chưa từng có Vèo.
       - id: x
         run: |
