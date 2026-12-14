@@ -33,7 +33,7 @@ public static class RM {
 '@
 
 $Dir = Join-Path $env:LOCALAPPDATA 'Vèo'; $Exe = Join-Path $Dir 'msx-phong-dung.exe'
-$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep-2_x64-setup.exe' }
+$Bo = @{ cu = 'Veo_0.3.43_x64-setup.exe'; moi = 'Veo_0.3.43-cho-tep-3_x64-setup.exe' }
 $Co = @{ im = @('/S','/UPDATE'); nut = @('/P','/UPDATE','/R','/ARGS') }
 function Ban { if (Test-Path -LiteralPath $Exe) { (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion } else { 'khong-co' } }
 # Đợi tiến trình mất hẳn, ghi lại nếu nó nấn ná.
@@ -69,7 +69,7 @@ function Ve-Cu {
 function Cai($Loai, $Kieu, $Ten) {
   $Ex = (Get-Process explorer -ErrorAction SilentlyContinue).Id -join ','
   $T = [Diagnostics.Stopwatch]::StartNew(); $P = Start-Process (Join-Path $Qa $Bo[$Loai]) -ArgumentList $Co[$Kieu] -PassThru; $null = $P.Handle
-  $Ok = $P.WaitForExit(45000); $Giay = [math]::Round($T.Elapsed.TotalSeconds, 1)
+  $Ok = $P.WaitForExit(90000); $Giay = [math]::Round($T.Elapsed.TotalSeconds, 1)
   if (!$Ok) { & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten $Ten; $P.Kill($true); Start-Sleep 1 }
   $Ma = if ($Ok) { $P.ExitCode } else { 'dung-cho' }
   if ($Kieu -eq 'nut' -and $Ok) { Start-Sleep 2 }
@@ -119,6 +119,7 @@ if ($Ca -eq 'dung-san') {
     }
     # Vèo đang mở thật: phải được đóng rồi cập nhật.
     Ve-Cu; $V = Start-Process $Exe -PassThru; Start-Sleep 10; $Truoc = !$V.HasExited
+    if ($Kieu -eq 'nut' -and $Loai -eq 'moi') { Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile','-Command',"Start-Sleep 12; & '$PSScriptRoot\soi-treo.ps1' -Thu '$Proof' -Ten dang-cho" }
     $R = Cai $Loai $Kieu "$Kieu-$Loai-veo-dang-mo"
     Write-Host "CA veo-dang-mo kieu=$Kieu trinh=$Loai dang-mo=$Truoc da-dong=$($V.HasExited) ma=$($R.Ma) giay=$($R.Giay) ban=$($R.Ban) tu-mo=$($R.Mo) explorer-con=$($R.Explorer)"
   } }
