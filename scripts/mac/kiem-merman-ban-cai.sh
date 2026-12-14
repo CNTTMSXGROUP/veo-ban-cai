@@ -6,7 +6,7 @@ qa="${1:?thư mục thử}"
 proof="$qa/minh-chung"
 scratch="$qa/lam"
 data="$HOME/Library/Application Support/vn.msxgroup.phongdung"
-cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.42.bin"
+cache="$HOME/Library/Caches/vn.msxgroup.phongdung/cap-nhat/ban-0.3.43.bin"
 arch="$(uname -m)"
 runtime_arch="$arch"
 if [[ "$arch" == arm64 ]]; then runtime_arch=aarch64; fi
@@ -15,7 +15,7 @@ installed="$scratch/Vèo.app"
 bin="$installed/Contents/MacOS/msx-phong-dung"
 db="$data/phong-dung.db"
 old="${2:?gói 0.3.38}"
-new="${3:?gói 0.3.42}"
+new="${3:?gói 0.3.43}"
 mode="${4:?thay hoặc that}"
 [[ "$mode" == thay || "$mode" == that ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 app_pid='' server_pid='' proxy='' hosts_changed=''
@@ -61,7 +61,7 @@ codesign --verify --deep --strict "$installed"
 [[ "$(lipo -archs "$bin")" == "$arch" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$installed/Contents/Info.plist"; }
 hash() { shasum -a 256 "$1" | awk '{print $1}'; }
-[[ "$(version)" == '0.3.42' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
+[[ "$(version)" == '0.3.43' ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 [[ "$(hash "$installed/Contents/Resources/worker/dung-app.mjs")" == "$VEO_QA_WORKER_SHA" ]]
 cp "$installed/Contents/Resources/phan-chay.json" "$scratch/goi-cu.json"
 tar -xOf "$new" 'Vèo.app/Contents/Resources/phan-chay.json' > "$scratch/goi-moi.json"
@@ -176,10 +176,17 @@ xem() {
 xem 'Xem Xuất từ Vèo*' 04-phat
 click 'Xuất'
 ui wait '720p' 12
+ui dump x > "$proof/cay-hop-xuat.txt"
+test "$(grep -c 'Sắp ra mắt' "$proof/cay-hop-xuat.txt")" -ge 2
+for do_net in 2K 4K; do
+  ui wait "$do_net*" 5
+  if ui click "$do_net*" 2 2>/dev/null; then echo "$do_net chưa khoá" >&2; exit 1; fi
+done
+capture 'hop-xuat-2k-4k'
 click '720p'
 ui click-app 'Tên tệp'
 ui key-app 0 cmd
-printf '%s' 'TEST Merman 0342' | pbcopy
+printf '%s' 'TEST Merman 0343' | pbcopy
 ui paste-app 'Tên tệp'
 ui key-app 48
 capture '05-xuat'
@@ -206,7 +213,7 @@ ui wait '1080p' 12
 click '1080p'
 ui click-app 'Tên tệp'
 ui key-app 0 cmd
-printf '%s' 'TEST Lap 0342' | pbcopy
+printf '%s' 'TEST Lap 0343' | pbcopy
 ui paste-app 'Tên tệp'
 ui key-app 48
 capture 'lap-05-xuat'
@@ -242,7 +249,7 @@ if ! ui wait 'Lịch sử xuất' 3;then click 'Sửa tay';fi
 sleep 1
 click 'Lịch sử xuất'
 buoc 09-mo-lai
-nut="$(sed -n 's/^AXButton .*\(Xem [^|]*TEST Merman 0342.mp4\) |.*/\1/p' "$proof/cay-09-mo-lai.txt" | head -1)"
+nut="$(sed -n 's/^AXButton .*\(Xem [^|]*TEST Merman 0343.mp4\) |.*/\1/p' "$proof/cay-09-mo-lai.txt" | head -1)"
 test -n "$nut"
 xem "$nut" 10-phat-lai
 quit_app
