@@ -203,6 +203,7 @@ try {
       Click-Ui (Wait-Moc { $N = Find-Ui $App 'Cập nhật ngay'; if ($N -and $N.Current.IsEnabled) { $N } } 20 'Không thấy nút Cập nhật ngay.')
     }
     if (!$App.WaitForExit(120000)) { throw 'Vèo 0.3.42 còn chạy sau lệnh cài.' }
+    foreach ($I in 1..3) { Start-Sleep -Seconds 3; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten "02c-dang-cai-$I" }
   }
   $null = Wait-Moc {
     (Get-AppFileVersion) -match '^0\.3\.43(\.0)?$' -and
@@ -299,6 +300,7 @@ try {
   Copy-Item -LiteralPath (Join-Path $Migration 'ket-qua.json') -Destination (Join-Path $Qa 'minh-chung/chuyen-kho.json')
   if ($KhongTuMo) { throw "Nâng cấp đạt nhưng không tự mở lại: $KhongTuMo" }
 } catch {
+  & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'soi-treo.ps1') -Thu $Proof -Ten '98-man-hinh-khi-loi'
   if ($App -and !$App.HasExited) { try { $null = Save-Ui $App '99-loi' } catch { Write-Host 'Không chụp được lỗi.' } }
   throw
 } finally {
