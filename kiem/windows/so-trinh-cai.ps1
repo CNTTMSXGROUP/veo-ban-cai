@@ -125,8 +125,8 @@ if ($Ca -eq 'dung-san') {
   Ve-Cu
   foreach ($X in @(@('chuong-trinh',$Exe), @('windows',$Mang))) { $G = Giu $X[1] 2500; Write-Host "AI GIU $($X[0]): $([RM]::Hoi($Exe, $false) -join ' ; ')"; $G.P.WaitForExit(); Start-Sleep -Milliseconds 300; Write-Host "  sau khi tha: $([RM]::Hoi($Exe, $false) -join ' ; ')" }
   foreach ($Loai in @('moi')) {
-    $Canh = @('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000), @('phan-dung-tat-cham','phan-dung',8000)
-    foreach ($I in $(if ($Nhom -eq 1) { 0,1,2,4 } else { 3 })) {
+    $Canh = @('khong-ai-giu',$null,0), @('chuong-trinh-ngan',$Exe,3500), @('windows-ngan',$Mang,3500), @('chuong-trinh-lau',$Exe,20000), @('phan-dung-tat-cham','phan-dung',8000), @('ffmpeg-tat-cham',(Join-Path $Dir 'ffmpeg.exe'),8000)
+    foreach ($I in $(if ($Nhom -eq 1) { 0,1,2,4 } else { 3,5 })) {
       $C = $Canh[$I]
       Ve-Cu; $G = $null; if ($C[1]) { $G = Giu $C[1] $C[2] }
       $R = Cai $Loai $Kieu "$Kieu-$Loai-$($C[0])"; $Song = '-'
