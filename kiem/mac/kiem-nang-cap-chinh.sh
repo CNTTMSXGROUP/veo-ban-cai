@@ -132,6 +132,11 @@ quit_app() {
 }
 ready() {
   for try in {1..64}; do
+    if ui wait 'Để sau' .5 2>/dev/null; then
+      ui enter-app 'Để sau' 2 || ui key-app 53
+      if ui wait 'Để sau' .5 2>/dev/null; then ui key-app 53; fi
+      sleep .4
+    fi
     if ui wait 'Dùng ngay' .5 2>/dev/null; then
       ui enter-app 'Dùng ngay' 2 || ui key-app 36
       if ui wait 'Dùng ngay' .5 2>/dev/null; then ui key-app 53; fi
@@ -178,7 +183,7 @@ else
   start_app doi
   ready 'Vèo @CU@'
   for try in {1..60}; do
-    if ui wait 'Cập nhật ngay' 1 2>/dev/null; then ui enter-app 'Để sau' 3 || true; fi
+    if ui wait 'Cập nhật ngay' 1 2>/dev/null; then ui enter-app 'Để sau' 3 || ui key-app 53 || true; fi
     if ui wait 'Dùng ngay' .5 2>/dev/null; then ui enter-app 'Dùng ngay' 2 || true; fi
     if ui wait 'Cập nhật bản @MOI@' 4 2>/dev/null; then break; fi
   done
