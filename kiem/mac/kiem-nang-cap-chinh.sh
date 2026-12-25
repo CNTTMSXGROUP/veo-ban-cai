@@ -149,6 +149,9 @@ ready() {
 snapshot() {
   sqlite3 -readonly "$db" 'SELECT id,name,head FROM projects ORDER BY id; SELECT project_id,n,label FROM versions ORDER BY project_id,n;'
 }
+# Lưu trữ là một ngăn (tới 0.3.54) hoặc một nhóm gập mở được trong danh sách (từ 0.3.55): đang mở sẵn thì không bấm nữa.
+mo_luu_tru() { ready 'Lưu trữ*'; ui wait 'Thành phẩm' 4 2>/dev/null || ui enter-app 'Lưu trữ*'; }
+
 play() { ui wait 'Thành phẩm' 90; click 'Phát'; ui wait 'Dừng' 6; capture "$1"; click 'Dừng'; }
 
 start_app cu
@@ -181,7 +184,7 @@ else
   export NO_PROXY='127.0.0.1,localhost,github.com,githubusercontent.com'
   unset VEO_PHAN_CHAY_GOC
   start_app doi
-  ready 'Vèo @CU@'
+  ready 'Tìm video'
   for try in {1..60}; do
     if ui wait 'Cập nhật ngay' 1 2>/dev/null; then ui enter-app 'Để sau' 3 || ui key-app 53 || true; fi
     if ui wait 'Dùng ngay' .5 2>/dev/null; then ui enter-app 'Dùng ngay' 2 || true; fi
@@ -230,8 +233,7 @@ else
     start_app moi
   fi
 fi
-ready 'Lưu trữ · 1'
-ui enter-app 'Lưu trữ · 1'
+mo_luu_tru
 play '04-phat-ban-cu-trong-@SO_MOI@'
 click 'Tài khoản'
 click 'Gói & tín dụng'
@@ -263,9 +265,8 @@ printf '%s' 'Xuat lai @SO_MOI@' | pbcopy
 ui paste-app 'Tên tệp'
 ui key-app 48
 click 'Xuất 1 tệp'
-ui wait 'Đang làm · 1' 120
-ui enter-app 'Đang làm · 1'
-ui wait 'Thành phẩm' 120
+ui wait 'Đã xuất xong 1 video' 120
+ui wait 'Thành phẩm' 20
 new_out="$(find "$data/du-an" -path '*/xuat/*.mp4' -type f ! -path "$old_out")"
 [[ -f "$new_out" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 new_hash="$(hash "$new_out")"
@@ -278,12 +279,6 @@ done
 cmp "$proof/video-@CU@.json" "$proof/video-@SO_MOI@.json"
 quit_app
 start_app mo-lai-@SO_MOI@
-# Khi kho mở ở Lưu trữ, video vừa xuất lại nằm trong Đang làm.
-ready 'Đang làm · 1'
-if ! ui wait 'Thành phẩm' 3 2>/dev/null; then
-  capture '05a-chon-lai-dang-lam'
-  ui enter-app 'Đang làm · 1'
-fi
 ready 'Thành phẩm'
 play '05-phat-mp4-@SO_MOI@-sau-khi-mo-lai'
 [[ "$(hash "$new_out")" == "$new_hash" && "$(hash "$old_out")" == "$old_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
@@ -292,7 +287,9 @@ if [[ "$mode" == thay ]]; then
   mau225="$HOME/Documents/QA 225 Clip Moi.mp4"
   "$runtime/ffmpeg" -v error -f lavfi -i testsrc2=size=640x360:rate=30 -f lavfi -i sine=frequency=440:sample_rate=48000 \
     -t 55 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$mau225"
-  click 'Thả clip quay thô Kéo từ máy vào đây hoặc bấm chọn tệp'
+  click 'Thêm video'
+  click 'Chọn clip quay thô'
+  sleep 1
   ui wait 'Chọn clip quay thô' 12
   ui key-app 5 shift-cmd
   sleep .6
@@ -329,14 +326,14 @@ if [[ "$mode" == that ]]; then
   sudo networksetup -setproxybypassdomains "$proxy" Empty
 fi
 start_app quay-lui
-ready 'Lưu trữ · 1'
+ready 'Lưu trữ*'
 capture '06-quay-lui-mo-duoc-kho-cu'
 [[ "$(hash "$old_out")" == "$old_hash" && "$(hash "$scratch/kho-@SO_MOI@/${new_out#"$data/"}")" == "$new_hash" ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 snapshot > "$proof/lich-su-quay-lui.txt"
 cmp "$proof/lich-su-truoc.txt" "$proof/lich-su-quay-lui.txt"
 [[ "$(sqlite3 -readonly "$db" 'PRAGMA integrity_check;')" == ok ]] || { echo "Sai khẳng định ở dòng $LINENO" >&2; exit 1; }
 old_play=false
-ui enter-app 'Lưu trữ · 1'
+mo_luu_tru
 if ui wait 'Thành phẩm' 20; then
   play '07-phat-tu-ban-sao-sau-quay-lui'
   old_play=true

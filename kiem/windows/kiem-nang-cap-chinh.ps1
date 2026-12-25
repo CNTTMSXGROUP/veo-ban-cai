@@ -251,7 +251,6 @@ try {
   }
   $App = Open-KhoCu
   Focus-Ui $App
-  $null = Wait-Moc { Find-Ui $App 'Vèo @MOI@' } 25 'Giao diện chưa báo @MOI@.'
   # Hộp Có gì mới có thể đến sau khi tên dự án hiện trong cây điều khiển.
   Start-Sleep -Milliseconds 1800
   $null = Wait-Moc {
@@ -264,6 +263,12 @@ try {
     Find-Ui $App 'Tài khoản'
   } 20 'Chưa đóng được hộp Có gì mới.'
   $null = Wait-Moc { Save-Ui $App '03-kho-cu-sau-cap-nhat' } 12 'Không chụp được dự án cũ sau cập nhật.'
+  Click-Ui (Wait-Moc { Find-Ui $App 'Tài khoản' } 10 'Chưa có nút tài khoản')
+  # Số bản nằm ở hộp Hướng dẫn trong menu tài khoản.
+  Click-Ui (Wait-Moc { Find-Ui $App 'Hướng dẫn' } 10 'Chưa có mục Hướng dẫn')
+  $null = Wait-Moc { Find-Ui $App 'Vèo @MOI@' } 25 'Giao diện chưa báo @MOI@.'
+  Press-Ui $App '{ESC}'
+  Start-Sleep -Milliseconds 700
   Click-Ui (Wait-Moc { Find-Ui $App 'Tài khoản' } 10 'Chưa có nút tài khoản')
   Click-Ui (Wait-Moc { Find-Ui $App 'Gói & tín dụng' } 30 'Chưa có mục Gói & tín dụng')
   $Year = Wait-Moc { Find-Ui $App 'Theo năm · Giảm 20%' } 12 'Chưa hiện giá năm'
