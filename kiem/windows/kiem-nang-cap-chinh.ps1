@@ -302,6 +302,9 @@ try {
   $App = Open-KhoCu
   Focus-Ui $App
   $null = Wait-Moc { Find-Ui $App 'Thành phẩm' } 35 'Vèo chưa mở đúng tệp thành phẩm.'
+  # Khung xem vừa hiện thì nút còn dịch chỗ và chưa nhận bấm (0.3.55): để giao diện đứng yên rồi mới lấy vị trí nút.
+  $null = Wait-Moc { Find-Ui $App 'Phát' } 15 'Không thấy nút phát MP4.'
+  Start-Sleep -Milliseconds 1500
   Click-Ui (Wait-Moc { Find-Ui $App 'Phát' } 15 'Không thấy nút phát MP4.')
   $null = Wait-Moc { Find-Ui $App 'Dừng' } 10 'MP4 chưa phát.'
   $null = Wait-Moc { Save-Ui $App '04-phat-mp4-sau-khi-mo-lai' } 12 'Không chụp được MP4 đang phát.'
