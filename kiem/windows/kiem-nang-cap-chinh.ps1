@@ -191,10 +191,12 @@ try {
     if ($P.ExitCode -ne 0) { throw "Bộ cài @MOI@ trả mã $($P.ExitCode)." }
   } else {
     $Button = Wait-Moc {
-      $Later = Find-Ui $App 'Để sau'
-      if ($Later -and $Later.Current.IsEnabled) { Click-Ui $Later }
-      $Item = Find-Ui $App 'Cập nhật bản @MOI@'
-      if ($Item -and $Item.Current.IsEnabled) { $Item }
+      # Hộp báo bản mới có thể tự bật: để nguyên rồi bấm Cập nhật ngay trong hộp như người dùng. Bấm Để sau thì hộp đóng
+      # nhưng cây điều khiển còn giữ nút cũ vài giây, cú bấm sau rơi vào chỗ trống và app không cài (0.3.60, 5 trên 6 lượt).
+      foreach ($Ten in 'Cập nhật ngay', 'Cập nhật bản @MOI@') {
+        $Item = Find-Ui $App $Ten
+        if ($Item -and $Item.Current.IsEnabled) { return $Item }
+      }
     } 300 'Bản @CU@ chưa thấy bản @MOI@ công khai.'
     $null = Wait-Moc { Save-Ui $App '02-goi-da-san-sang' } 12 'Không chụp được nút cập nhật.'
     if ($Custom) { Press-Ui $App '%{F4}' } else {
