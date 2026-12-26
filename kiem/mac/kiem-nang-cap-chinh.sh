@@ -142,6 +142,8 @@ ready() {
       if ui wait 'Dùng ngay' .5 2>/dev/null; then ui key-app 53; fi
       sleep .4
     fi
+    # Từ 0.3.59, kho trống thì màn chào người mới che danh sách: bấm Bỏ qua như người dùng.
+    if ui wait 'Bắt đầu với Vèo' .5 2>/dev/null; then ui enter-app 'Bỏ qua' 2 || true; sleep .4; fi
     if ui wait "$1" 1 2>/dev/null; then return; fi
   done
   ui wait "$1" 1
